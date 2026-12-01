@@ -23,7 +23,7 @@ included.
 | Module | Status | What it does |
 | --- | --- | --- |
 | Read More for Product Descriptions | Available | Collapses long WooCommerce product descriptions behind a "Read more" toggle, with table-of-contents (EZ TOC) compatibility |
-| Quick Order Popup | Planned — see the roadmap | A "Quick order" button that opens a popup with a WPForms order form; Flatsome Quick View aware |
+| Quick Order Popup | Available | A "Quick order" button that opens a popup with a WPForms order form; Flatsome Quick View aware |
 
 More modules are added one at a time. See
 [docs/ROADMAP.md](docs/ROADMAP.md) for the current plan.
@@ -45,6 +45,26 @@ settings page:
   posts.
 
 Descriptions shorter than the configured height show no toggle.
+
+## Quick Order module settings
+
+Once enabled, the Quick Order module adds its own section to the
+settings page:
+
+- **Order form ID** (required) — ID of the WPForms order form shown
+  in the popup. Without a form ID the shortcode renders nothing.
+- **Popup heading** (default "Quick Order") — heading shown at the
+  top of the popup.
+- **Button text** (default "Quick Order") — default text of the
+  button; it can be overridden per shortcode with the `button_text`
+  attribute.
+
+Place the button with the `[wpst_quick_order]` shortcode (the legacy
+`[dathangnhanh]` shortcode still works). The form ID can also be
+overridden per shortcode with the `form_id` attribute; when several
+buttons are on one page, the first shortcode's form is the one the
+shared popup shows. The button is hidden in Flatsome Quick View,
+in the admin and in AJAX requests.
 
 ## Installation
 

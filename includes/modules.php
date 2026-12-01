@@ -21,6 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function wpst_register_builtin_modules( $modules ) {
 	$modules[] = new WPST_Read_More();
+	$modules[] = new WPST_Quick_Order();
 
 	// Modules are appended here as they are ported into the toolkit.
 	return $modules;

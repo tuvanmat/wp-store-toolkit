@@ -25,6 +25,12 @@ The first module, Read More for Product Descriptions, collapses long
 and short product descriptions behind a "Read more" toggle (heights,
 labels and asset scope are configurable in the settings).
 
+The second module, Quick Order Popup, adds a "Quick Order" button
+that opens a popup with a WPForms order form (form ID, popup heading
+and button text are configurable in the settings; use the
+[wpst_quick_order] shortcode, the legacy [dathangnhanh] shortcode
+still works).
+
 == Installation ==
 
 1. Upload the `wp-store-toolkit` folder to `/wp-content/plugins/`.
@@ -37,3 +43,4 @@ labels and asset scope are configurable in the settings).
 = 0.1.0 =
 * Initial release: plugin framework, module system and settings page.
 * Read More module: collapsible product descriptions with configurable heights, toggle labels and asset scope.
+* Quick Order module: "Quick Order" button opening a popup with a WPForms order form; form ID, popup heading and button text are settings; legacy [dathangnhanh] and new [wpst_quick_order] shortcodes.
