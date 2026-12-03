@@ -26,10 +26,13 @@ and short product descriptions behind a "Read more" toggle (heights,
 labels and asset scope are configurable in the settings).
 
 The second module, Quick Order Popup, adds a "Quick Order" button
-that opens a popup with a WPForms order form (form ID, popup heading
-and button text are configurable in the settings; use the
-[wpst_quick_order] shortcode, the legacy [dathangnhanh] shortcode
-still works).
+that opens a popup with an order form (WPForms by default;
+Contact Form 7 or Fluent Forms via the form shortcode setting;
+form ID, popup heading and button text are configurable in the
+settings; use the [wpst_quick_order] shortcode, the legacy
+[dathangnhanh] shortcode still works). Each distinct form used on
+a page gets its own popup, and the module's assets only load on
+pages where a button renders.
 
 == Installation ==
 
@@ -43,4 +46,4 @@ still works).
 = 0.1.0 =
 * Initial release: plugin framework, module system and settings page.
 * Read More module: collapsible product descriptions with configurable heights, toggle labels and asset scope.
-* Quick Order module: "Quick Order" button opening a popup with a WPForms order form; form ID, popup heading and button text are settings; legacy [dathangnhanh] and new [wpst_quick_order] shortcodes.
+* Quick Order module: "Quick Order" button opening a popup with an order form; form ID, form shortcode template (WPForms by default, Contact Form 7 / Fluent Forms supported), popup heading and button text are settings; legacy [dathangnhanh] and new [wpst_quick_order] shortcodes; one popup per distinct form, assets load only when a button renders.

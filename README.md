@@ -23,7 +23,7 @@ included.
 | Module | Status | What it does |
 | --- | --- | --- |
 | Read More for Product Descriptions | Available | Collapses long WooCommerce product descriptions behind a "Read more" toggle, with table-of-contents (EZ TOC) compatibility |
-| Quick Order Popup | Available | A "Quick order" button that opens a popup with a WPForms order form; Flatsome Quick View aware |
+| Quick Order Popup | Available | A "Quick order" button that opens a popup with an order form (WPForms, Contact Form 7 or Fluent Forms); Flatsome Quick View aware |
 
 More modules are added one at a time. See
 [docs/ROADMAP.md](docs/ROADMAP.md) for the current plan.
@@ -51,8 +51,14 @@ Descriptions shorter than the configured height show no toggle.
 Once enabled, the Quick Order module adds its own section to the
 settings page:
 
-- **Order form ID** (required) — ID of the WPForms order form shown
+- **Order form ID** (required) — ID of the order form shown
   in the popup. Without a form ID the shortcode renders nothing.
+- **Form shortcode** (default `[wpforms id="%d" title="false"
+  description="false"]`) — shortcode used to render the order
+  form; `%d` is replaced with the form ID. Switch the template to
+  use another form plugin, for example `[contact-form-7 id="%d"
+  title="Order form"]` for Contact Form 7 or `[fluentform
+  id="%d"]` for Fluent Forms.
 - **Popup heading** (default "Quick Order") — heading shown at the
   top of the popup.
 - **Button text** (default "Quick Order") — default text of the
@@ -60,11 +66,13 @@ settings page:
   attribute.
 
 Place the button with the `[wpst_quick_order]` shortcode (the legacy
-`[dathangnhanh]` shortcode still works). The form ID can also be
-overridden per shortcode with the `form_id` attribute; when several
-buttons are on one page, the first shortcode's form is the one the
-shared popup shows. The button is hidden in Flatsome Quick View,
-in the admin and in AJAX requests.
+`[dathangnhanh]` shortcode still works). The form ID and the form
+shortcode template can also be overridden per shortcode with the
+`form_id` and `form_shortcode` attributes. Each distinct form used
+on a page gets its own popup in the footer, and buttons for the
+same form share one popup. The module's CSS and JavaScript are only
+loaded on pages where a button actually renders. The button is hidden
+in Flatsome Quick View, in the admin and in AJAX requests.
 
 ## Installation
 

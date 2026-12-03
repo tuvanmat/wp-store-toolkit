@@ -3,16 +3,19 @@
  * Quick Order Popup module.
  *
  * Renders a "Quick Order" button that opens a popup with an order
- * form, so customers can order without leaving the page. The popup
- * is rendered once in the footer when the shortcode is used on the
- * page.
+ * form, so customers can order without leaving the page. Each
+ * distinct form used on the page gets its own popup, rendered in
+ * the footer; buttons open the popup of their own form. Assets are
+ * only loaded on pages where a button actually renders.
  *
  * Ported from the standalone "Quick Order Popup" plugin, rewritten
  * to the toolkit's standards: the global state array is gone (the
  * module keeps its own instance state), the form id, popup heading
- * and button text are settings instead of hardcoded values, and the
- * shortcode is available under its legacy name as well as a new
- * toolkit name.
+ * and button text are settings instead of hardcoded values, the
+ * form is rendered through a configurable shortcode template
+ * (WPForms by default, Contact Form 7 or Fluent Forms instead),
+ * and the shortcode is available under its legacy name as well as
+ * a new toolkit name.
  *
  * @package WPStoreToolkit
  */
@@ -41,11 +44,15 @@ class WPST_Quick_Order extends WPST_Module {
 	const SHORTCODE = 'wpst_quick_order';
 
 	/**
-	 * Id of the single popup rendered in the footer.
+	 * Default form shortcode template.
+	 *
+	 * %d is replaced with the form id. The default renders a
+	 * WPForms form; site owners can switch to another form plugin
+	 * by changing the template in the settings.
 	 *
 	 * @var string
 	 */
-	const POPUP_ID = 'wpst-quick-order-popup';
+	const DEFAULT_FORM_SHORTCODE = '[wpforms id="%d" title="false" description="false"]';
 
 	/**
 	 * Module id.
@@ -66,32 +73,31 @@ class WPST_Quick_Order extends WPST_Module {
 	 *
 	 * @var string
 	 */
-	protected $description = 'A "Quick Order" button that opens a popup with an order form (WPForms). Hidden in Flatsome Quick View, the admin and AJAX requests.';
+	protected $description = 'A "Quick Order" button that opens a popup with an order form (WPForms, Contact Form 7 or Fluent Forms). Hidden in Flatsome Quick View, the admin and AJAX requests.';
 
 	/**
-	 * Whether the shortcode was used on the current page.
+	 * Popups queued for the footer, keyed by form signature.
 	 *
-	 * The footer popup is only rendered when a button was printed.
+	 * Each entry holds the popup id, the form id and the form
+	 * shortcode template it renders. Buttons sharing the same form
+	 * signature reuse one popup; a different form gets its own.
 	 *
-	 * @var bool
+	 * @var array
 	 */
-	private $shortcode_used = false;
+	private $popups = array();
 
 	/**
-	 * Form id resolved from the first shortcode on the page.
-	 *
-	 * All buttons on a page open the same popup, so the first
-	 * shortcode's form id wins; later shortcodes reuse it.
+	 * Counter for unique popup ids on the current page.
 	 *
 	 * @var int
 	 */
-	private $form_id = 0;
+	private $popup_count = 0;
 
 	/**
 	 * Hooks the module into WordPress.
 	 */
 	public function init() {
-		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
 		add_shortcode( self::LEGACY_SHORTCODE, array( $this, 'render_shortcode' ) );
 		add_shortcode( self::SHORTCODE, array( $this, 'render_shortcode' ) );
 		add_action( 'wp_footer', array( $this, 'render_popup_in_footer' ) );
@@ -117,6 +123,14 @@ class WPST_Quick_Order extends WPST_Module {
 		);
 
 		add_settings_field(
+			'wpst_quick_order_form_shortcode',
+			__( 'Form shortcode', 'wp-store-toolkit' ),
+			array( $this, 'render_form_shortcode_field' ),
+			WPST_Settings::PAGE_SLUG,
+			'wpst_quick_order_section'
+		);
+
+		add_settings_field(
 			'wpst_quick_order_heading',
 			__( 'Popup heading', 'wp-store-toolkit' ),
 			array( $this, 'render_heading_field' ),
@@ -137,7 +151,7 @@ class WPST_Quick_Order extends WPST_Module {
 	 * Prints the Quick Order section intro.
 	 */
 	public function render_section() {
-		echo '<p>' . esc_html__( 'Order form and texts for the Quick Order popup. The button is added with the [wpst_quick_order] shortcode (the legacy [dathangnhanh] shortcode still works).', 'wp-store-toolkit' ) . '</p>';
+		echo '<p>' . esc_html__( 'Order form and texts for the Quick Order popup. The button is added with the [wpst_quick_order] shortcode (the legacy [dathangnhanh] shortcode still works). Each form used on a page gets its own popup.', 'wp-store-toolkit' ) . '</p>';
 	}
 
 	/**
@@ -150,7 +164,20 @@ class WPST_Quick_Order extends WPST_Module {
 			esc_attr( $this->id ),
 			$this->get_form_id()
 		);
-		echo '<p class="description">' . esc_html__( 'ID of the WPForms order form shown in the popup. Required: without a form ID the shortcode renders nothing.', 'wp-store-toolkit' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'ID of the order form shown in the popup. Required: without a form ID the shortcode renders nothing.', 'wp-store-toolkit' ) . '</p>';
+	}
+
+	/**
+	 * Prints the form shortcode template field.
+	 */
+	public function render_form_shortcode_field() {
+		printf(
+			'<input type="text" name="%1$s[module_settings][%2$s][form_shortcode]" value="%3$s" class="regular-text" />',
+			esc_attr( WPST_Settings::OPTION_NAME ),
+			esc_attr( $this->id ),
+			esc_attr( $this->get_form_shortcode() )
+		);
+		echo '<p class="description">' . esc_html__( 'Shortcode used to render the order form. %d is replaced with the form ID. The default renders a WPForms form; for Contact Form 7 use [contact-form-7 id="%d" title="Order form"], for Fluent Forms use [fluentform id="%d"].', 'wp-store-toolkit' ) . '</p>';
 	}
 
 	/**
@@ -180,21 +207,21 @@ class WPST_Quick_Order extends WPST_Module {
 	}
 
 	/**
-	 * Enqueues the module's front-end assets.
+	 * Registers the module's front-end assets.
+	 *
+	 * Assets are only registered here. They are enqueued from
+	 * render_shortcode() when a button actually renders, so pages
+	 * without a Quick Order button load no popup CSS or JavaScript.
 	 */
-	public function enqueue_assets() {
-		if ( ! is_singular() ) {
-			return;
-		}
-
-		wp_enqueue_style(
+	public function register_assets() {
+		wp_register_style(
 			'wpst-quick-order',
 			WPST_PLUGIN_URL . 'assets/css/quick-order.css',
 			array(),
 			WPST_VERSION
 		);
 
-		wp_enqueue_script(
+		wp_register_script(
 			'wpst-quick-order',
 			WPST_PLUGIN_URL . 'assets/js/quick-order.js',
 			array(),
@@ -207,12 +234,15 @@ class WPST_Quick_Order extends WPST_Module {
 	 * Renders the Quick Order button.
 	 *
 	 * The shortcode only renders a button; the popup itself is
-	 * printed once in the footer. The button is suppressed in the
+	 * printed in the footer. The button is suppressed in the
 	 * admin, in Flatsome Quick View (?ux_qv) and in AJAX requests,
 	 * where a popup would make no sense.
 	 *
 	 * Shortcode attributes: form_id (falls back to the configured
-	 * form ID) and button_text (falls back to the configured text).
+	 * form ID), form_shortcode (falls back to the configured
+	 * template) and button_text (falls back to the configured
+	 * text). Each distinct form gets its own popup; buttons for
+	 * the same form share one.
 	 *
 	 * @param array  $atts    Shortcode attributes.
 	 * @param string $content Shortcode content (unused).
@@ -226,8 +256,9 @@ class WPST_Quick_Order extends WPST_Module {
 
 		$atts = shortcode_atts(
 			array(
-				'form_id'     => $this->get_form_id(),
-				'button_text' => $this->get_text( 'button_text', __( 'Quick Order', 'wp-store-toolkit' ) ),
+				'form_id'       => $this->get_form_id(),
+				'form_shortcode' => $this->get_form_shortcode(),
+				'button_text'   => $this->get_text( 'button_text', __( 'Quick Order', 'wp-store-toolkit' ) ),
 			),
 			$atts,
 			'' !== $tag ? $tag : self::SHORTCODE
@@ -239,18 +270,30 @@ class WPST_Quick_Order extends WPST_Module {
 			return '';
 		}
 
-		// The first shortcode on the page decides which form the
-		// shared popup shows; later buttons reuse it.
-		if ( ! $this->shortcode_used ) {
-			$this->form_id = $form_id;
+		$form_shortcode = $this->sanitize_form_shortcode( $atts['form_shortcode'] );
+		$signature      = $form_shortcode . '|' . $form_id;
+
+		// Queue one popup per distinct form; buttons for the same
+		// form share it.
+		if ( ! isset( $this->popups[ $signature ] ) ) {
+			$this->popup_count++;
+			$this->popups[ $signature ] = array(
+				'id'             => 'wpst-quick-order-popup-' . $this->popup_count,
+				'form_id'        => $form_id,
+				'form_shortcode' => $form_shortcode,
+			);
 		}
 
-		$this->shortcode_used = true;
+		$popup_id = $this->popups[ $signature ]['id'];
+
+		// Load the popup assets only because a button rendered.
+		wp_enqueue_style( 'wpst-quick-order' );
+		wp_enqueue_script( 'wpst-quick-order' );
 
 		ob_start();
 		?>
 		<div class="wpst-quick-order-button-container">
-			<button class="wpst-quick-order-open single_add_to_cart_button button alt" data-popup-id="<?php echo esc_attr( self::POPUP_ID ); ?>">
+			<button class="wpst-quick-order-open single_add_to_cart_button button alt" data-popup-id="<?php echo esc_attr( $popup_id ); ?>">
 				<?php echo esc_html( $atts['button_text'] ); ?>
 			</button>
 		</div>
@@ -259,28 +302,33 @@ class WPST_Quick_Order extends WPST_Module {
 	}
 
 	/**
-	 * Renders the single shared popup in the footer.
+	 * Renders one popup per distinct form in the footer.
 	 *
-	 * Nothing is printed when the shortcode was not used on the
-	 * page, so pages without a button carry no popup markup.
+	 * Nothing is printed when no shortcode was used on the page,
+	 * so pages without a button carry no popup markup.
 	 */
 	public function render_popup_in_footer() {
-		if ( ! $this->shortcode_used || 0 === $this->form_id ) {
+		if ( empty( $this->popups ) ) {
 			return;
 		}
-		?>
-		<div id="<?php echo esc_attr( self::POPUP_ID ); ?>" class="wpst-quick-order-popup">
-			<div class="wpst-quick-order-popup-content">
-				<span class="wpst-quick-order-popup-close">&times;</span>
-				<div class="wpst-quick-order-form-inner">
-					<p class="wpst-quick-order-heading"><?php echo esc_html( $this->get_text( 'heading', __( 'Quick Order', 'wp-store-toolkit' ) ) ); ?></p>
-					<div class="wpforms-container">
-						<?php echo do_shortcode( '[wpforms id="' . esc_attr( $this->form_id ) . '" title="false" description="false"]' ); ?>
+
+		$heading = $this->get_text( 'heading', __( 'Quick Order', 'wp-store-toolkit' ) );
+
+		foreach ( $this->popups as $popup ) {
+			?>
+			<div id="<?php echo esc_attr( $popup['id'] ); ?>" class="wpst-quick-order-popup">
+				<div class="wpst-quick-order-popup-content">
+					<span class="wpst-quick-order-popup-close">&times;</span>
+					<div class="wpst-quick-order-form-inner">
+						<p class="wpst-quick-order-heading"><?php echo esc_html( $heading ); ?></p>
+						<div class="wpforms-container">
+							<?php echo do_shortcode( str_replace( '%d', (string) $popup['form_id'], $popup['form_shortcode'] ) ); ?>
+						</div>
 					</div>
 				</div>
 			</div>
-		</div>
-		<?php
+			<?php
+		}
 	}
 
 	/**
@@ -290,6 +338,44 @@ class WPST_Quick_Order extends WPST_Module {
 	 */
 	private function get_form_id() {
 		return absint( $this->get_module_setting( 'form_id', 0 ) );
+	}
+
+	/**
+	 * Returns the configured form shortcode template.
+	 *
+	 * The template must contain %d, which is replaced with the
+	 * form id when the popup renders. A missing, empty or
+	 * placeholder-less value falls back to the WPForms default.
+	 *
+	 * @return string
+	 */
+	private function get_form_shortcode() {
+		return $this->sanitize_form_shortcode( $this->get_module_setting( 'form_shortcode', self::DEFAULT_FORM_SHORTCODE ) );
+	}
+
+	/**
+	 * Validates a form shortcode template.
+	 *
+	 * Anything that is not a non-empty string containing the %d
+	 * placeholder falls back to the WPForms default, so a typo in
+	 * the settings or in a shortcode attribute can never render a
+	 * form without an id.
+	 *
+	 * @param mixed $template Candidate template.
+	 * @return string
+	 */
+	private function sanitize_form_shortcode( $template ) {
+		if ( ! is_string( $template ) ) {
+			return self::DEFAULT_FORM_SHORTCODE;
+		}
+
+		$template = trim( $template );
+
+		if ( '' === $template || false === strpos( $template, '%d' ) ) {
+			return self::DEFAULT_FORM_SHORTCODE;
+		}
+
+		return $template;
 	}
 
 	/**
