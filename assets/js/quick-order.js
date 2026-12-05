@@ -2,10 +2,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function closePopup(popup) {
         if (!popup) return;
+        // Removing .visible fades the popup out (opacity) and then
+        // hides it (visibility) via the CSS transition — no timer
+        // needed here.
         popup.classList.remove('visible');
-        setTimeout(() => {
-            // No need to set display:none here: the .visible class handles it.
-        }, 300);
     }
 
     // Event delegation: a single listener on the body handles open and close.
