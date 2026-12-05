@@ -321,7 +321,7 @@ class WPST_Quick_Order extends WPST_Module {
 					<span class="wpst-quick-order-popup-close">&times;</span>
 					<div class="wpst-quick-order-form-inner">
 						<p class="wpst-quick-order-heading"><?php echo esc_html( $heading ); ?></p>
-						<div class="wpforms-container">
+						<div class="wpst-quick-order-form">
 							<?php echo do_shortcode( str_replace( '%d', (string) $popup['form_id'], $popup['form_shortcode'] ) ); ?>
 						</div>
 					</div>
