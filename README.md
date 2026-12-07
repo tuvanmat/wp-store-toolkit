@@ -74,6 +74,22 @@ same form share one popup. The module's CSS and JavaScript are only
 loaded on pages where a button actually renders. The button is hidden
 in Flatsome Quick View, in the admin and in AJAX requests.
 
+The popup colours can be restyled from a theme or a custom CSS
+snippet by overriding its CSS variables, for example:
+
+```css
+:root {
+    --wpst-quick-order-overlay-color: rgba(0, 0, 0, 0.6);
+    --wpst-quick-order-panel-bg: #bcd8e5;
+    --wpst-quick-order-accent-color: #1544a9;
+    --wpst-quick-order-accent-hover-color: #0d2d70;
+    --wpst-quick-order-close-bg: #fff;
+    --wpst-quick-order-close-color: #333;
+    --wpst-quick-order-pulse-color: rgba(35, 100, 12, 0.7);
+    --wpst-quick-order-fade-duration: 0.3s;
+}
+```
+
 ## Installation
 
 1. Download the latest release (or clone this repository) into

@@ -46,4 +46,4 @@ pages where a button renders.
 = 0.1.0 =
 * Initial release: plugin framework, module system and settings page.
 * Read More module: collapsible product descriptions with configurable heights, toggle labels and asset scope.
-* Quick Order module: "Quick Order" button opening a popup with an order form; form ID, form shortcode template (WPForms by default, Contact Form 7 / Fluent Forms supported), popup heading and button text are settings; legacy [dathangnhanh] and new [wpst_quick_order] shortcodes; one popup per distinct form, assets load only when a button renders.
+* Quick Order module: "Quick Order" button opening a popup with an order form; form ID, form shortcode template (WPForms by default, Contact Form 7 / Fluent Forms supported), popup heading and button text are settings; legacy [dathangnhanh] and new [wpst_quick_order] shortcodes; one popup per distinct form, assets load only when a button renders. Popup colours are CSS variables (--wpst-quick-order-*) and the popup fades in/out with visibility/opacity instead of a display toggle.
