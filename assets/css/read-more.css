@@ -22,7 +22,9 @@
 .read-more-wrap.active::after {
     opacity: 0;
 }
-/* Toggle link below the collapsed description. */
+/* Toggle link below the collapsed description. The toggle is a
+ * <button>: strip the browser's button chrome so it keeps looking
+ * like the text link it replaces. */
 .read-more-toggle {
     font-weight: bold;
     color: var(--wpst-read-more-link-color);
@@ -30,8 +32,24 @@
     transition: all 0.3s ease;
     margin-top: 10px;
     text-align: center;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    display: block;
+    width: 100%;
 }
 
 .read-more-toggle:hover {
     opacity: 0.8;
+}
+
+/* Visitors who prefer reduced motion get no height animation and no
+ * fade — the description simply opens and closes. */
+@media (prefers-reduced-motion: reduce) {
+    .read-more-wrap,
+    .read-more-wrap::after,
+    .read-more-toggle {
+        transition: none;
+    }
 }

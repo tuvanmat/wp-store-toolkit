@@ -293,7 +293,7 @@ class WPST_Quick_Order extends WPST_Module {
 		ob_start();
 		?>
 		<div class="wpst-quick-order-button-container">
-			<button class="wpst-quick-order-open single_add_to_cart_button button alt" data-popup-id="<?php echo esc_attr( $popup_id ); ?>">
+			<button class="wpst-quick-order-open single_add_to_cart_button button alt" data-popup-id="<?php echo esc_attr( $popup_id ); ?>" aria-expanded="false" aria-controls="<?php echo esc_attr( $popup_id ); ?>">
 				<?php echo esc_html( $atts['button_text'] ); ?>
 			</button>
 		</div>
@@ -305,7 +305,11 @@ class WPST_Quick_Order extends WPST_Module {
 	 * Renders one popup per distinct form in the footer.
 	 *
 	 * Nothing is printed when no shortcode was used on the page,
-	 * so pages without a button carry no popup markup.
+	 * so pages without a button carry no popup markup. Each popup
+	 * is an accessible dialog (role="dialog", aria-modal): the
+	 * close control is a real button, the heading labels the
+	 * dialog, and the script moves focus in on open and back to
+	 * the trigger on close.
 	 */
 	public function render_popup_in_footer() {
 		if ( empty( $this->popups ) ) {
@@ -316,11 +320,11 @@ class WPST_Quick_Order extends WPST_Module {
 
 		foreach ( $this->popups as $popup ) {
 			?>
-			<div id="<?php echo esc_attr( $popup['id'] ); ?>" class="wpst-quick-order-popup">
+			<div id="<?php echo esc_attr( $popup['id'] ); ?>" class="wpst-quick-order-popup" role="dialog" aria-modal="true" aria-labelledby="<?php echo esc_attr( $popup['id'] ); ?>-heading">
 				<div class="wpst-quick-order-popup-content">
-					<span class="wpst-quick-order-popup-close">&times;</span>
+					<button type="button" class="wpst-quick-order-popup-close" aria-label="<?php esc_attr_e( 'Close', 'wp-store-toolkit' ); ?>">&times;</button>
 					<div class="wpst-quick-order-form-inner">
-						<p class="wpst-quick-order-heading"><?php echo esc_html( $heading ); ?></p>
+						<p class="wpst-quick-order-heading" id="<?php echo esc_attr( $popup['id'] ); ?>-heading"><?php echo esc_html( $heading ); ?></p>
 						<div class="wpst-quick-order-form">
 							<?php echo do_shortcode( str_replace( '%d', (string) $popup['form_id'], $popup['form_shortcode'] ) ); ?>
 						</div>

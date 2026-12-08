@@ -45,6 +45,9 @@ settings page:
   posts.
 
 Descriptions shorter than the configured height show no toggle.
+The toggle is a real `<button>` with `aria-expanded`, and the
+smooth scrolling after collapsing (or after a table-of-contents
+jump) is disabled when the visitor prefers reduced motion.
 
 ## Quick Order module settings
 
@@ -73,6 +76,13 @@ on a page gets its own popup in the footer, and buttons for the
 same form share one popup. The module's CSS and JavaScript are only
 loaded on pages where a button actually renders. The button is hidden
 in Flatsome Quick View, in the admin and in AJAX requests.
+
+The popup is an accessible dialog (`role="dialog"`,
+`aria-modal`): it closes with the Escape key, focus moves into
+the popup on open and back to the button on close, the page
+behind it does not scroll while it is open, and a long form
+scrolls inside the panel so the close button stays in view.
+Animations are disabled when the visitor prefers reduced motion.
 
 The popup colours can be restyled from a theme or a custom CSS
 snippet by overriding its CSS variables, for example:

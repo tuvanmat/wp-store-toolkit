@@ -74,6 +74,16 @@ class WPST_Read_More extends WPST_Module {
 	protected $description = 'Collapses long product descriptions and short descriptions behind a "Read more" toggle, with table-of-contents compatibility.';
 
 	/**
+	 * Counter for unique description wrapper ids on the current page.
+	 *
+	 * Each toggle points at its wrapper with aria-controls, so the
+	 * ids must be unique even when a page holds several descriptions.
+	 *
+	 * @var int
+	 */
+	private $wrap_count = 0;
+
+	/**
 	 * Hooks the module into WordPress.
 	 *
 	 * The module only runs when WooCommerce is active: both filters
@@ -284,8 +294,10 @@ class WPST_Read_More extends WPST_Module {
 	/**
 	 * Renders the collapsible wrapper and its toggle.
 	 *
-	 * The toggle labels travel as data attributes so the script can
-	 * use the configured labels without hardcoded strings.
+	 * The toggle is a real <button> with aria-expanded and
+	 * aria-controls pointing at the wrapper, and the toggle labels
+	 * travel as data attributes so the script can use the
+	 * configured labels without hardcoded strings.
 	 *
 	 * @param string $content     The description HTML.
 	 * @param int    $height      Collapsed height in pixels.
@@ -296,12 +308,16 @@ class WPST_Read_More extends WPST_Module {
 		$expand_label   = $this->get_label( 'expand_label', __( 'Read more ▼', 'wp-store-toolkit' ) );
 		$collapse_label = $this->get_label( 'collapse_label', __( 'Show less ▲', 'wp-store-toolkit' ) );
 
-		$html = '<div class="read-more-wrap' . esc_attr( $extra_class ) . '" data-initial-height="' . esc_attr( $height ) . '">' . $content . '</div>';
+		$this->wrap_count++;
+		$wrap_id = 'wpst-read-more-' . $this->wrap_count;
+
+		$html = '<div id="' . esc_attr( $wrap_id ) . '" class="read-more-wrap' . esc_attr( $extra_class ) . '" data-initial-height="' . esc_attr( $height ) . '">' . $content . '</div>';
 		$html .= sprintf(
-			'<div class="read-more-toggle" data-expand-label="%1$s" data-collapse-label="%2$s">%3$s</div>',
+			'<button type="button" class="read-more-toggle" aria-expanded="false" aria-controls="%4$s" data-expand-label="%1$s" data-collapse-label="%2$s">%3$s</button>',
 			esc_attr( $expand_label ),
 			esc_attr( $collapse_label ),
-			esc_html( $expand_label )
+			esc_html( $expand_label ),
+			esc_attr( $wrap_id )
 		);
 
 		return $html;
