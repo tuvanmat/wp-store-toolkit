@@ -9,8 +9,33 @@
 document.addEventListener('DOMContentLoaded', function() {
 
     // --- Settings ---
-    const STICKY_HEADER_SELECTOR = '#header.is-sticky';
-    const SCROLL_PADDING = 20;
+    // Everything the script needs from the server arrives in the
+    // wpstReadMore object (wp_localize_script): the sticky header
+    // selector, the scroll offset, the toggle labels and the
+    // table-of-contents selectors. Nothing theme- or plugin-specific
+    // is hardcoded here, so a different theme or TOC plugin only
+    // needs a settings change (or the wpst_read_more_script_data
+    // filter), not a script edit. An empty selector means that
+    // feature is off.
+    const config = window.wpstReadMore || {};
+    const STICKY_HEADER_SELECTOR = config.stickyHeaderSelector || '';
+    const SCROLL_PADDING = parseInt(config.scrollOffset, 10) || 0;
+    const EXPAND_LABEL = config.expandLabel || '';
+    const COLLAPSE_LABEL = config.collapseLabel || '';
+    const TOC_LINK_SELECTOR = config.tocLinkSelector || '';
+    const TOC_STICKY_BAR_SELECTOR = config.tocStickyBarSelector || '';
+    const TOC_CLOSE_ICON_SELECTOR = config.tocCloseIconSelector || '';
+    const TOC_OPEN_ICON_SELECTOR = config.tocOpenIconSelector || '';
+    const LONG_DESCRIPTION_SELECTOR = config.longDescriptionSelector || '';
+
+    // Height of the sticky header, or 0 when there is none.
+    function getStickyHeaderHeight() {
+        if (!STICKY_HEADER_SELECTOR) {
+            return 0;
+        }
+        const stickyHeader = document.querySelector(STICKY_HEADER_SELECTOR);
+        return stickyHeader ? stickyHeader.offsetHeight : 0;
+    }
 
     // Visitors who prefer reduced motion get instant jumps instead
     // of smooth scrolling.
@@ -33,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
         wrap.classList.add('active');
 
         if (toggleButton && toggleButton.classList.contains('read-more-toggle')) {
-            toggleButton.textContent = toggleButton.getAttribute('data-collapse-label') || 'Show less ▲';
+            toggleButton.textContent = toggleButton.getAttribute('data-collapse-label') || COLLAPSE_LABEL;
             toggleButton.setAttribute('aria-expanded', 'true');
         }
 
@@ -59,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
         wrap.classList.remove('active');
 
         if (toggleButton && toggleButton.classList.contains('read-more-toggle')) {
-            toggleButton.textContent = toggleButton.getAttribute('data-expand-label') || 'Read more ▼';
+            toggleButton.textContent = toggleButton.getAttribute('data-expand-label') || EXPAND_LABEL;
             toggleButton.setAttribute('aria-expanded', 'false');
         }
 
@@ -100,8 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     } else {
                         collapseWrap(wrap, initialHeight);
 
-                        const stickyHeader = document.querySelector(STICKY_HEADER_SELECTOR);
-                        const headerHeight = stickyHeader ? stickyHeader.offsetHeight : 0;
+                        const headerHeight = getStickyHeaderHeight();
                         const wrapPosition = wrap.getBoundingClientRect().top + window.scrollY - headerHeight - SCROLL_PADDING;
 
                         scrollToPosition(wrapPosition);
@@ -129,8 +153,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         setTimeout(() => {
-            const stickyHeader = document.querySelector(STICKY_HEADER_SELECTOR);
-            const headerHeight = stickyHeader ? stickyHeader.offsetHeight : 0;
+            const headerHeight = getStickyHeaderHeight();
 
             const elementPosition = targetElement.getBoundingClientRect().top;
             const offsetPosition = elementPosition + window.scrollY - headerHeight - SCROLL_PADDING;
@@ -141,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // --- Catch table-of-contents clicks across the whole site (pages, posts, products) ---
     document.addEventListener('click', function(event) {
-        const link = event.target.closest('#ez-toc-container a[href^="#"], #ez-toc-sticky-container a[href^="#"], .ez-toc-sidebar a[href^="#"], .ez-toc-list a[href^="#"]');
+        const link = TOC_LINK_SELECTOR ? event.target.closest(TOC_LINK_SELECTOR) : null;
 
         if (link) {
             const hash = link.getAttribute('href');
@@ -151,13 +174,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 expandAndScroll(hash);
 
                 // Close the sticky TOC bar right away on every page.
-                const stickyBar = document.querySelector('.ez-toc-sticky-fixed');
+                const stickyBar = TOC_STICKY_BAR_SELECTOR ? document.querySelector(TOC_STICKY_BAR_SELECTOR) : null;
                 if (stickyBar) {
                     stickyBar.classList.remove('show');
                     stickyBar.classList.add('hide');
                 }
 
-                const closeIcon = document.querySelector('.ez-toc-close-icon');
+                const closeIcon = TOC_CLOSE_ICON_SELECTOR ? document.querySelector(TOC_CLOSE_ICON_SELECTOR) : null;
                 if (closeIcon) {
                     closeIcon.click();
                 }
@@ -176,8 +199,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // --- Auto-expand when the "open table of contents" button is pressed ---
-    const openTocButton = document.querySelector('.ez-toc-open-icon');
-    const longDescriptionWrap = document.querySelector('.read-more-wrap.read-more-long-description');
+    const openTocButton = TOC_OPEN_ICON_SELECTOR ? document.querySelector(TOC_OPEN_ICON_SELECTOR) : null;
+    const longDescriptionWrap = LONG_DESCRIPTION_SELECTOR ? document.querySelector(LONG_DESCRIPTION_SELECTOR) : null;
 
     if (openTocButton && longDescriptionWrap) {
         openTocButton.addEventListener('click', function() {

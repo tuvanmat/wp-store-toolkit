@@ -39,6 +39,23 @@ class WPST_Read_More extends WPST_Module {
 	const DEFAULT_SHORT_HEIGHT = 120;
 
 	/**
+	 * Default CSS selector of the sticky header.
+	 *
+	 * The header height is subtracted from scroll positions so
+	 * expanded content is not hidden underneath it.
+	 *
+	 * @var string
+	 */
+	const DEFAULT_STICKY_HEADER_SELECTOR = '#header.is-sticky';
+
+	/**
+	 * Default extra scroll offset in pixels.
+	 *
+	 * @var int
+	 */
+	const DEFAULT_SCROLL_OFFSET = 20;
+
+	/**
 	 * Asset scope: load assets on product pages only.
 	 *
 	 * @var string
@@ -150,6 +167,22 @@ class WPST_Read_More extends WPST_Module {
 			WPST_Settings::PAGE_SLUG,
 			'wpst_read_more_section'
 		);
+
+		add_settings_field(
+			'wpst_read_more_sticky_header_selector',
+			__( 'Sticky header selector', 'wp-store-toolkit' ),
+			array( $this, 'render_sticky_header_selector_field' ),
+			WPST_Settings::PAGE_SLUG,
+			'wpst_read_more_section'
+		);
+
+		add_settings_field(
+			'wpst_read_more_scroll_offset',
+			__( 'Scroll offset', 'wp-store-toolkit' ),
+			array( $this, 'render_scroll_offset_field' ),
+			WPST_Settings::PAGE_SLUG,
+			'wpst_read_more_section'
+		);
 	}
 
 	/**
@@ -229,11 +262,41 @@ class WPST_Read_More extends WPST_Module {
 	}
 
 	/**
+	 * Prints the sticky header selector field.
+	 */
+	public function render_sticky_header_selector_field() {
+		printf(
+			'<input type="text" name="%1$s[module_settings][%2$s][sticky_header_selector]" value="%3$s" class="regular-text" />',
+			esc_attr( WPST_Settings::OPTION_NAME ),
+			esc_attr( $this->id ),
+			esc_attr( $this->get_sticky_header_selector() )
+		);
+		echo '<p class="description">' . esc_html__( 'CSS selector of the sticky header. Its height is subtracted from scroll positions so expanded content is not hidden underneath it. Leave empty when the theme has no sticky header.', 'wp-store-toolkit' ) . '</p>';
+	}
+
+	/**
+	 * Prints the scroll offset field.
+	 */
+	public function render_scroll_offset_field() {
+		printf(
+			'<input type="number" min="0" step="1" name="%1$s[module_settings][%2$s][scroll_offset]" value="%3$d" class="small-text" /> %4$s',
+			esc_attr( WPST_Settings::OPTION_NAME ),
+			esc_attr( $this->id ),
+			$this->get_scroll_offset(),
+			esc_html__( 'pixels', 'wp-store-toolkit' )
+		);
+		echo '<p class="description">' . esc_html__( 'Extra space between the scrolled-to heading and the top of the viewport.', 'wp-store-toolkit' ) . '</p>';
+	}
+
+	/**
 	 * Enqueues the module's front-end assets.
 	 *
 	 * With the default "product pages only" scope the assets load
 	 * only where the filters can run; the site-wide scope keeps the
-	 * table-of-contents behaviour working on pages and posts.
+	 * table-of-contents behaviour working on pages and posts. The
+	 * script receives its labels, selectors and scroll offset
+	 * through wp_localize_script, so nothing theme- or
+	 * plugin-specific is hardcoded in the JavaScript itself.
 	 */
 	public function enqueue_assets() {
 		if ( self::SCOPE_SITE !== $this->get_asset_scope() && ! is_product() ) {
@@ -254,6 +317,39 @@ class WPST_Read_More extends WPST_Module {
 			WPST_VERSION,
 			true
 		);
+
+		wp_localize_script(
+			'wpst-read-more',
+			'wpstReadMore',
+			$this->get_script_data()
+		);
+	}
+
+	/**
+	 * Returns the data passed to the front-end script.
+	 *
+	 * Labels, the sticky header selector and the scroll offset
+	 * come from the module settings; the table-of-contents
+	 * selectors default to EZ TOC and can be changed with the
+	 * wpst_read_more_script_data filter when another TOC plugin
+	 * (or another sticky header) is in use.
+	 *
+	 * @return array
+	 */
+	private function get_script_data() {
+		$data = array(
+			'stickyHeaderSelector'    => $this->get_sticky_header_selector(),
+			'scrollOffset'            => $this->get_scroll_offset(),
+			'expandLabel'             => $this->get_label( 'expand_label', __( 'Read more ▼', 'wp-store-toolkit' ) ),
+			'collapseLabel'           => $this->get_label( 'collapse_label', __( 'Show less ▲', 'wp-store-toolkit' ) ),
+			'tocLinkSelector'         => '#ez-toc-container a[href^="#"], #ez-toc-sticky-container a[href^="#"], .ez-toc-sidebar a[href^="#"], .ez-toc-list a[href^="#"]',
+			'tocStickyBarSelector'    => '.ez-toc-sticky-fixed',
+			'tocCloseIconSelector'    => '.ez-toc-close-icon',
+			'tocOpenIconSelector'     => '.ez-toc-open-icon',
+			'longDescriptionSelector' => '.read-more-wrap.read-more-long-description',
+		);
+
+		return apply_filters( 'wpst_read_more_script_data', $data );
 	}
 
 	/**
@@ -321,6 +417,40 @@ class WPST_Read_More extends WPST_Module {
 		);
 
 		return $html;
+	}
+
+	/**
+	 * Returns the configured sticky header selector. The default
+	 * applies only when the setting has never been saved; an empty
+	 * stored value is kept as-is and means the theme has no sticky
+	 * header, so the script subtracts no header height.
+	 *
+	 * @return string
+	 */
+	private function get_sticky_header_selector() {
+		$value = $this->get_module_setting( 'sticky_header_selector', null );
+
+		if ( null === $value ) {
+			return self::DEFAULT_STICKY_HEADER_SELECTOR;
+		}
+
+		if ( ! is_string( $value ) ) {
+			return self::DEFAULT_STICKY_HEADER_SELECTOR;
+		}
+
+		return trim( $value );
+	}
+
+	/**
+	 * Returns the configured scroll offset in pixels, falling back
+	 * to the default when the stored value is missing or negative.
+	 *
+	 * @return int
+	 */
+	private function get_scroll_offset() {
+		$offset = absint( $this->get_module_setting( 'scroll_offset', self::DEFAULT_SCROLL_OFFSET ) );
+
+		return $offset >= 0 ? $offset : self::DEFAULT_SCROLL_OFFSET;
 	}
 
 	/**

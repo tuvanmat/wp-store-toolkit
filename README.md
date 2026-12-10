@@ -43,11 +43,23 @@ settings page:
   pages only, or on the entire site when a sticky table of contents
   must reach headings inside collapsed descriptions on pages and
   posts.
+- **Sticky header selector** (default `#header.is-sticky`) — CSS
+  selector of the sticky header; its height is subtracted from
+  scroll positions so expanded content is not hidden underneath it.
+  Leave it empty when the theme has no sticky header.
+- **Scroll offset** (default 20px) — extra space between the
+  scrolled-to heading and the top of the viewport.
 
 Descriptions shorter than the configured height show no toggle.
 The toggle is a real `<button>` with `aria-expanded`, and the
 smooth scrolling after collapsing (or after a table-of-contents
 jump) is disabled when the visitor prefers reduced motion.
+The labels, selectors and scroll offset are passed to the script
+with `wp_localize_script` (object `wpstReadMore`); the
+table-of-contents selectors default to EZ TOC and can be changed
+for another TOC plugin with the `wpst_read_more_script_data`
+filter, so no theme- or plugin-specific selector is hardcoded in
+the JavaScript.
 
 ## Quick Order module settings
 
@@ -67,9 +79,13 @@ settings page:
 - **Button text** (default "Quick Order") — default text of the
   button; it can be overridden per shortcode with the `button_text`
   attribute.
+- **Auto-inject button** (off by default) — when enabled, the button
+  is added automatically on single product pages, right after the
+  add-to-cart button, with the configured form and texts.
 
 Place the button with the `[wpst_quick_order]` shortcode (the legacy
-`[dathangnhanh]` shortcode still works). The form ID and the form
+`[dathangnhanh]` shortcode still works), or enable auto-inject and
+let the module place it after the add-to-cart button itself. The form ID and the form
 shortcode template can also be overridden per shortcode with the
 `form_id` and `form_shortcode` attributes. Each distinct form used
 on a page gets its own popup in the footer, and buttons for the

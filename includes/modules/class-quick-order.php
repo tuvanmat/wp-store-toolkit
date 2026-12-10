@@ -101,6 +101,7 @@ class WPST_Quick_Order extends WPST_Module {
 		add_shortcode( self::LEGACY_SHORTCODE, array( $this, 'render_shortcode' ) );
 		add_shortcode( self::SHORTCODE, array( $this, 'render_shortcode' ) );
 		add_action( 'wp_footer', array( $this, 'render_popup_in_footer' ) );
+		add_action( 'woocommerce_after_add_to_cart_button', array( $this, 'render_auto_injected_button' ) );
 	}
 
 	/**
@@ -145,13 +146,21 @@ class WPST_Quick_Order extends WPST_Module {
 			WPST_Settings::PAGE_SLUG,
 			'wpst_quick_order_section'
 		);
+
+		add_settings_field(
+			'wpst_quick_order_auto_inject',
+			__( 'Auto-inject button', 'wp-store-toolkit' ),
+			array( $this, 'render_auto_inject_field' ),
+			WPST_Settings::PAGE_SLUG,
+			'wpst_quick_order_section'
+		);
 	}
 
 	/**
 	 * Prints the Quick Order section intro.
 	 */
 	public function render_section() {
-		echo '<p>' . esc_html__( 'Order form and texts for the Quick Order popup. The button is added with the [wpst_quick_order] shortcode (the legacy [dathangnhanh] shortcode still works). Each form used on a page gets its own popup.', 'wp-store-toolkit' ) . '</p>';
+		echo '<p>' . esc_html__( 'Order form and texts for the Quick Order popup. The button is added with the [wpst_quick_order] shortcode (the legacy [dathangnhanh] shortcode still works), or automatically after the add-to-cart button when auto-inject is enabled. Each form used on a page gets its own popup.', 'wp-store-toolkit' ) . '</p>';
 	}
 
 	/**
@@ -207,6 +216,20 @@ class WPST_Quick_Order extends WPST_Module {
 	}
 
 	/**
+	 * Prints the auto-inject checkbox.
+	 */
+	public function render_auto_inject_field() {
+		printf(
+			'<label><input type="checkbox" name="%1$s[module_settings][%2$s][auto_inject]" value="1" %3$s /> %4$s</label>',
+			esc_attr( WPST_Settings::OPTION_NAME ),
+			esc_attr( $this->id ),
+			checked( $this->is_auto_inject_enabled(), true, false ),
+			esc_html__( 'Add the button after the add-to-cart button', 'wp-store-toolkit' )
+		);
+		echo '<p class="description">' . esc_html__( 'When enabled, the button is added automatically on single product pages, right after the add-to-cart button. The shortcode still works on its own when this is off.', 'wp-store-toolkit' ) . '</p>';
+	}
+
+	/**
 	 * Registers the module's front-end assets.
 	 *
 	 * Assets are only registered here. They are enqueued from
@@ -228,6 +251,29 @@ class WPST_Quick_Order extends WPST_Module {
 			WPST_VERSION,
 			true
 		);
+	}
+
+	/**
+	 * Renders the Quick Order button after the add-to-cart button.
+	 *
+	 * Hooked to woocommerce_after_add_to_cart_button, so it only
+	 * runs on single product pages when WooCommerce is active. The
+	 * button is the same one the shortcode renders, with the
+	 * configured form and texts; the shortcode's own guards (admin,
+	 * Flatsome Quick View, AJAX, missing form id) still apply.
+	 * Disabled by default — the site owner turns it on in the
+	 * settings.
+	 */
+	public function render_auto_injected_button() {
+		if ( ! $this->is_auto_inject_enabled() ) {
+			return;
+		}
+
+		if ( function_exists( 'is_product' ) && ! is_product() ) {
+			return;
+		}
+
+		echo $this->render_shortcode( array(), '', self::SHORTCODE ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_shortcode() escapes its own output.
 	}
 
 	/**
@@ -293,7 +339,7 @@ class WPST_Quick_Order extends WPST_Module {
 		ob_start();
 		?>
 		<div class="wpst-quick-order-button-container">
-			<button class="wpst-quick-order-open single_add_to_cart_button button alt" data-popup-id="<?php echo esc_attr( $popup_id ); ?>" aria-expanded="false" aria-controls="<?php echo esc_attr( $popup_id ); ?>">
+			<button type="button" class="wpst-quick-order-open single_add_to_cart_button button alt" data-popup-id="<?php echo esc_attr( $popup_id ); ?>" aria-expanded="false" aria-controls="<?php echo esc_attr( $popup_id ); ?>">
 				<?php echo esc_html( $atts['button_text'] ); ?>
 			</button>
 		</div>
@@ -333,6 +379,16 @@ class WPST_Quick_Order extends WPST_Module {
 			</div>
 			<?php
 		}
+	}
+
+	/**
+	 * Whether the button is auto-injected after the add-to-cart
+	 * button on single product pages. Off by default.
+	 *
+	 * @return bool
+	 */
+	private function is_auto_inject_enabled() {
+		return '1' === (string) $this->get_module_setting( 'auto_inject', '0' );
 	}
 
 	/**
