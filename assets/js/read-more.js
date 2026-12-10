@@ -12,6 +12,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const STICKY_HEADER_SELECTOR = '#header.is-sticky';
     const SCROLL_PADDING = 20;
 
+    // Visitors who prefer reduced motion get instant jumps instead
+    // of smooth scrolling.
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function scrollToPosition(top) {
+        window.scrollTo({
+            top: top,
+            behavior: prefersReducedMotion ? 'auto' : 'smooth'
+        });
+    }
+
     // --- Expand / collapse helpers ---
     // The two state classes are always kept in sync: a wrap is either
     // .collapsed or .active, never both and never neither once set up.
@@ -23,6 +34,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (toggleButton && toggleButton.classList.contains('read-more-toggle')) {
             toggleButton.textContent = toggleButton.getAttribute('data-collapse-label') || 'Show less ▲';
+            toggleButton.setAttribute('aria-expanded', 'true');
         }
 
         // Animate to the full height first, then drop the fixed
@@ -48,6 +60,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (toggleButton && toggleButton.classList.contains('read-more-toggle')) {
             toggleButton.textContent = toggleButton.getAttribute('data-expand-label') || 'Read more ▼';
+            toggleButton.setAttribute('aria-expanded', 'false');
         }
 
         // If the fixed max-height was dropped while expanded, restore
@@ -91,10 +104,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         const headerHeight = stickyHeader ? stickyHeader.offsetHeight : 0;
                         const wrapPosition = wrap.getBoundingClientRect().top + window.scrollY - headerHeight - SCROLL_PADDING;
 
-                        window.scrollTo({
-                            top: wrapPosition,
-                            behavior: "smooth"
-                        });
+                        scrollToPosition(wrapPosition);
                     }
                 });
             }
@@ -125,10 +135,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const elementPosition = targetElement.getBoundingClientRect().top;
             const offsetPosition = elementPosition + window.scrollY - headerHeight - SCROLL_PADDING;
 
-            window.scrollTo({
-                top: offsetPosition,
-                behavior: "smooth"
-            });
+            scrollToPosition(offsetPosition);
         }, 100);
     }
 

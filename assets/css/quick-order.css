@@ -46,10 +46,19 @@
         visibility 0s;
 }
 
+/*
+ * The panel never grows taller than the viewport: on a small screen
+ * a long form scrolls inside the panel instead of pushing the
+ * close button off-screen. The close button sits outside the
+ * scrolling area, so it stays in view while the form scrolls.
+ */
 .wpst-quick-order-popup-content {
     max-width: 600px;
     width: 90%;
+    max-height: calc(100vh - 2rem);
     position: relative;
+    display: flex;
+    flex-direction: column;
     transform: scale(0.95);
     transition: transform var(--wpst-quick-order-fade-duration) ease;
 }
@@ -64,6 +73,8 @@
     padding: 30px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.15);
     text-align: center;
+    overflow-y: auto;
+    min-height: 0;
 }
 
 .wpst-quick-order-heading {
@@ -75,6 +86,7 @@
     margin-bottom: 0;
 }
 
+/* The close control is a real <button>: strip the browser chrome. */
 .wpst-quick-order-popup-close {
     position: absolute;
     top: -10px;
@@ -86,9 +98,26 @@
     height: 34px;
     line-height: 34px;
     text-align: center;
+    border: 0;
+    padding: 0;
     border-radius: 50%;
     cursor: pointer;
     box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+/* On narrow screens the panel nearly fills the viewport, so the
+ * close button moves inside the panel instead of hanging off its
+ * corner past the screen edge. */
+@media (max-width: 600px) {
+    .wpst-quick-order-popup-close {
+        top: 8px;
+        right: 8px;
+    }
+}
+
+/* While a popup is open the page behind it does not scroll. */
+body.wpst-quick-order-open {
+    overflow: hidden;
 }
 
 .wpst-quick-order-button-container {
@@ -138,5 +167,19 @@
     100% {
         transform: scale(1);
         box-shadow: 0 0 0 0 var(--wpst-quick-order-pulse-color);
+    }
+}
+
+/* Visitors who prefer reduced motion get no fade, no scale and no
+ * pulsing button — the popup simply appears and disappears. */
+@media (prefers-reduced-motion: reduce) {
+    .wpst-quick-order-popup,
+    .wpst-quick-order-popup.visible,
+    .wpst-quick-order-popup-content {
+        transition: none;
+    }
+
+    .wpst-quick-order-open {
+        animation: none;
     }
 }
