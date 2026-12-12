@@ -51,6 +51,10 @@ settings page:
   scrolled-to heading and the top of the viewport.
 
 Descriptions shorter than the configured height show no toggle.
+The height is re-checked when images inside the description finish
+loading, when the content changes size, and on window resize, so
+lazy-loaded images cannot leave a long description without its
+toggle (or a short one with a toggle it no longer needs).
 The toggle is a real `<button>` with `aria-expanded`, and the
 smooth scrolling after collapsing (or after a table-of-contents
 jump) is disabled when the visitor prefers reduced motion.
