@@ -102,22 +102,93 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (readMoreWraps.length > 0) {
         readMoreWraps.forEach(wrap => {
-            const initialHeight = wrap.getAttribute('data-initial-height');
+            const initialHeight = parseInt(wrap.getAttribute('data-initial-height'), 10);
             const toggleButton = wrap.nextElementSibling;
+            const hasToggle = toggleButton && toggleButton.classList.contains('read-more-toggle');
 
-            if (initialHeight && wrap.scrollHeight > parseInt(initialHeight, 10)) {
-                wrap.style.maxHeight = `${initialHeight}px`;
-                wrap.classList.add('collapsed');
-                if (toggleButton) {
-                    toggleButton.style.display = 'block';
-                }
-            } else {
-                if (toggleButton) {
+            if (!initialHeight || initialHeight < 0) {
+                if (hasToggle) {
                     toggleButton.style.display = 'none';
+                }
+                return;
+            }
+
+            // The height measured on DOMContentLoaded is only a first
+            // guess: lazy-loaded images, web fonts and viewport resizes
+            // all change how tall the description really is. Re-check
+            // whenever that can have happened, so a description that
+            // grows past the collapsed height gains its toggle, one
+            // that shrinks to fit loses it again, and an expansion
+            // still animating tracks the new full height. A wrap the
+            // visitor expanded (max-height dropped to 'none') is left
+            // alone — it already grows freely.
+            function refreshWrap() {
+                if (wrap.classList.contains('active')) {
+                    if (wrap.style.maxHeight && wrap.style.maxHeight !== 'none') {
+                        wrap.style.maxHeight = wrap.scrollHeight + 'px';
+                    }
+                    return;
+                }
+
+                if (wrap.scrollHeight > initialHeight) {
+                    wrap.style.maxHeight = initialHeight + 'px';
+                    wrap.classList.add('collapsed');
+                    if (hasToggle) {
+                        toggleButton.style.display = 'block';
+                        toggleButton.setAttribute('aria-expanded', 'false');
+                    }
+                } else {
+                    wrap.style.maxHeight = '';
+                    wrap.classList.remove('collapsed');
+                    if (hasToggle) {
+                        toggleButton.style.display = 'none';
+                    }
                 }
             }
 
-            if (toggleButton && toggleButton.classList.contains('read-more-toggle')) {
+            // Coalesce bursts (a gallery of images finishing, a drag
+            // resize) into one re-check per frame.
+            let refreshQueued = false;
+            function queueRefresh() {
+                if (refreshQueued) {
+                    return;
+                }
+                refreshQueued = true;
+                window.requestAnimationFrame(function() {
+                    refreshQueued = false;
+                    refreshWrap();
+                });
+            }
+
+            refreshWrap();
+
+            // Images without reserved dimensions are the usual cause
+            // of late growth; listen for each one still loading.
+            wrap.querySelectorAll('img').forEach(img => {
+                if (!img.complete) {
+                    img.addEventListener('load', queueRefresh, { once: true });
+                    img.addEventListener('error', queueRefresh, { once: true });
+                }
+            });
+
+            // Content can also change size without an image event
+            // (text reflow at a new width, late embeds). Observing
+            // the wrap itself would not fire while it is collapsed
+            // to a fixed height, so observe its children instead;
+            // changing the wrap's max-height does not resize them,
+            // so this cannot loop.
+            if ('ResizeObserver' in window) {
+                const observer = new ResizeObserver(queueRefresh);
+                Array.prototype.forEach.call(wrap.children, child => observer.observe(child));
+            }
+
+            window.addEventListener('resize', queueRefresh);
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(queueRefresh);
+            }
+
+            if (hasToggle) {
                 toggleButton.addEventListener('click', function(e) {
                     e.preventDefault();
                     if (wrap.classList.contains('collapsed')) {

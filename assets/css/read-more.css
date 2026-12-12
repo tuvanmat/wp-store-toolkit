@@ -8,6 +8,9 @@
     position: relative;
     transition: max-height 0.4s ease;
 }
+/* The fade only belongs on a collapsed wrap: an expanded wrap, and
+ * one short enough to need no toggle at all, show their full text
+ * with no gradient over the last lines. */
 .read-more-wrap::after {
     content: "";
     position: absolute;
@@ -17,10 +20,11 @@
     height: 50px;
     background: linear-gradient(to top, var(--wpst-read-more-fade-color) 0%, transparent 100%);
     pointer-events: none;
+    opacity: 0;
     transition: opacity 0.3s ease;
 }
-.read-more-wrap.active::after {
-    opacity: 0;
+.read-more-wrap.collapsed::after {
+    opacity: 1;
 }
 /* Toggle link below the collapsed description. The toggle is a
  * <button>: strip the browser's button chrome so it keeps looking
