@@ -27,14 +27,21 @@ abstract class WPST_Module {
 	protected $id = '';
 
 	/**
-	 * Human-readable module title, in English (translatable).
+	 * Human-readable module title, in English.
+	 *
+	 * Modules should override get_title() to return the title through
+	 * __() instead of setting this property: a property value is fixed
+	 * before the text domain loads, so it could never be translated.
 	 *
 	 * @var string
 	 */
 	protected $title = '';
 
 	/**
-	 * One-sentence module description, in English (translatable).
+	 * One-sentence module description, in English.
+	 *
+	 * As with the title, modules should override get_description() to
+	 * return the description through __().
 	 *
 	 * @var string
 	 */

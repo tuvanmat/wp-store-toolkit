@@ -1,0 +1,216 @@
+# Translation template for WP Store Toolkit.
+# Copyright (C) 2026 Trong Nga
+# This file is distributed under the same license as the WP Store Toolkit plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: WP Store Toolkit 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/tuvanmat/wp-store-toolkit/issues\n"
+"POT-Creation-Date: 2026-12-15 10:28+0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: wp-store-toolkit\n"
+
+#: wp-store-toolkit.php:3
+#: includes/admin/class-settings.php:59
+#: includes/admin/class-settings.php:69
+#: includes/admin/class-settings.php:229
+msgid "WP Store Toolkit"
+msgstr ""
+
+#: wp-store-toolkit.php:5
+msgid "A lightweight, modular toolkit for WordPress and WooCommerce stores. Enable only the small utilities you need — nothing else is loaded."
+msgstr ""
+
+#: includes/admin/class-settings.php:60
+#: includes/admin/class-settings.php:70
+msgid "Store Toolkit"
+msgstr ""
+
+#: includes/admin/class-settings.php:108
+msgid "Modules"
+msgstr ""
+
+#: includes/admin/class-settings.php:115
+msgid "Enabled modules"
+msgstr ""
+
+#: includes/admin/class-settings.php:192
+msgid "Enable only the utilities you need. Disabled modules are not loaded at all."
+msgstr ""
+
+#: includes/admin/class-settings.php:203
+msgid "No modules are available yet."
+msgstr ""
+
+#: includes/admin/class-settings.php:225
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: includes/modules/class-quick-order.php:73
+#: includes/modules/class-quick-order.php:120
+msgid "Quick Order Popup"
+msgstr ""
+
+#: includes/modules/class-quick-order.php:82
+msgid "A \"Quick Order\" button that opens a popup with an order form (WPForms, Contact Form 7 or Fluent Forms). Hidden in Flatsome Quick View, the admin and AJAX requests."
+msgstr ""
+
+#: includes/modules/class-quick-order.php:127
+msgid "Order form ID"
+msgstr ""
+
+#: includes/modules/class-quick-order.php:135
+msgid "Form shortcode"
+msgstr ""
+
+#: includes/modules/class-quick-order.php:143
+msgid "Popup heading"
+msgstr ""
+
+#: includes/modules/class-quick-order.php:151
+msgid "Button text"
+msgstr ""
+
+#: includes/modules/class-quick-order.php:159
+msgid "Auto-inject button"
+msgstr ""
+
+#: includes/modules/class-quick-order.php:170
+msgid "Order form and texts for the Quick Order popup. The button is added with the [wpst_quick_order] shortcode (the legacy [dathangnhanh] shortcode still works), or automatically after the add-to-cart button when auto-inject is enabled. Each form used on a page gets its own popup."
+msgstr ""
+
+#: includes/modules/class-quick-order.php:183
+msgid "ID of the order form shown in the popup. Required: without a form ID the shortcode renders nothing."
+msgstr ""
+
+#: includes/modules/class-quick-order.php:196
+#, php-format
+msgid "Shortcode used to render the order form. %d is replaced with the form ID. The default renders a WPForms form; for Contact Form 7 use [contact-form-7 id=\"%d\" title=\"Order form\"], for Fluent Forms use [fluentform id=\"%d\"]."
+msgstr ""
+
+#: includes/modules/class-quick-order.php:207
+#: includes/modules/class-quick-order.php:220
+#: includes/modules/class-quick-order.php:314
+#: includes/modules/class-quick-order.php:372
+msgid "Quick Order"
+msgstr ""
+
+#: includes/modules/class-quick-order.php:209
+msgid "Heading shown at the top of the popup."
+msgstr ""
+
+#: includes/modules/class-quick-order.php:222
+msgid "Default text of the button. It can be overridden per shortcode with the button_text attribute."
+msgstr ""
+
+#: includes/modules/class-quick-order.php:234
+msgid "Add the button after the add-to-cart button"
+msgstr ""
+
+#: includes/modules/class-quick-order.php:236
+msgid "When enabled, the button is added automatically on single product pages, right after the add-to-cart button. The shortcode still works on its own when this is off."
+msgstr ""
+
+#: includes/modules/class-quick-order.php:378
+msgid "Close"
+msgstr ""
+
+#: includes/modules/class-read-more.php:88
+#: includes/modules/class-read-more.php:133
+msgid "Read More for Product Descriptions"
+msgstr ""
+
+#: includes/modules/class-read-more.php:97
+msgid "Collapses long product descriptions and short descriptions behind a \"Read more\" toggle, with table-of-contents compatibility."
+msgstr ""
+
+#: includes/modules/class-read-more.php:140
+msgid "Long description height"
+msgstr ""
+
+#: includes/modules/class-read-more.php:148
+msgid "Short description height"
+msgstr ""
+
+#: includes/modules/class-read-more.php:156
+msgid "Expand label"
+msgstr ""
+
+#: includes/modules/class-read-more.php:164
+msgid "Collapse label"
+msgstr ""
+
+#: includes/modules/class-read-more.php:172
+msgid "Asset scope"
+msgstr ""
+
+#: includes/modules/class-read-more.php:180
+msgid "Sticky header selector"
+msgstr ""
+
+#: includes/modules/class-read-more.php:188
+msgid "Scroll offset"
+msgstr ""
+
+#: includes/modules/class-read-more.php:199
+msgid "Collapse heights and toggle labels for product descriptions. Descriptions shorter than the height show no toggle."
+msgstr ""
+
+#: includes/modules/class-read-more.php:211
+#: includes/modules/class-read-more.php:225
+#: includes/modules/class-read-more.php:293
+msgid "pixels"
+msgstr ""
+
+#: includes/modules/class-read-more.php:213
+msgid "Collapsed height of the long product description."
+msgstr ""
+
+#: includes/modules/class-read-more.php:227
+msgid "Collapsed height of the short product description."
+msgstr ""
+
+#: includes/modules/class-read-more.php:238
+#: includes/modules/class-read-more.php:350
+#: includes/modules/class-read-more.php:411
+msgid "Read more ▼"
+msgstr ""
+
+#: includes/modules/class-read-more.php:240
+msgid "Text of the toggle while the description is collapsed."
+msgstr ""
+
+#: includes/modules/class-read-more.php:251
+#: includes/modules/class-read-more.php:351
+#: includes/modules/class-read-more.php:412
+msgid "Show less ▲"
+msgstr ""
+
+#: includes/modules/class-read-more.php:253
+msgid "Text of the toggle while the description is expanded."
+msgstr ""
+
+#: includes/modules/class-read-more.php:264
+msgid "Product pages only"
+msgstr ""
+
+#: includes/modules/class-read-more.php:265
+msgid "Entire site (for sticky table of contents)"
+msgstr ""
+
+#: includes/modules/class-read-more.php:267
+msgid "Site-wide loading is only needed when a sticky table of contents must expand collapsed descriptions on pages and posts."
+msgstr ""
+
+#: includes/modules/class-read-more.php:281
+msgid "CSS selector of the sticky header. Its height is subtracted from scroll positions so expanded content is not hidden underneath it. Leave empty when the theme has no sticky header."
+msgstr ""
+
+#: includes/modules/class-read-more.php:295
+msgid "Extra space between the scrolled-to heading and the top of the viewport."
+msgstr ""

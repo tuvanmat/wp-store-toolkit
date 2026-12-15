@@ -138,7 +138,13 @@ snippet by overriding its CSS variables, for example:
 ## Development
 
 - All code, comments, commit messages and documentation are in
-  English. Translations live in `languages/` (Vietnamese included).
+  English. Translations live in `languages/`: the template
+  (`wp-store-toolkit.pot`), the Vietnamese source
+  (`wp-store-toolkit-vi.po`) and its compiled PHP catalogue
+  (`wp-store-toolkit-vi.l10n.php`, loaded by WordPress 6.5 and
+  later). For older WordPress versions, compile the `.po` file to
+  a `.mo` file next to it, for example with
+  `wp i18n make-mo languages/wp-store-toolkit-vi.po languages/`.
 - Code follows the WordPress Coding Standards; a PHPCS workflow is
   planned in the roadmap and will run on every push.
 - Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
