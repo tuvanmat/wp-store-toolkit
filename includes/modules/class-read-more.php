@@ -77,18 +77,25 @@ class WPST_Read_More extends WPST_Module {
 	protected $id = 'read-more';
 
 	/**
-	 * Module title.
+	 * Returns the translated module title.
 	 *
-	 * @var string
+	 * Translated lazily here rather than stored in a property, so the
+	 * string is looked up after the text domain has loaded.
+	 *
+	 * @return string
 	 */
-	protected $title = 'Read More for Product Descriptions';
+	public function get_title() {
+		return __( 'Read More for Product Descriptions', 'wp-store-toolkit' );
+	}
 
 	/**
-	 * Module description.
+	 * Returns the translated module description.
 	 *
-	 * @var string
+	 * @return string
 	 */
-	protected $description = 'Collapses long product descriptions and short descriptions behind a "Read more" toggle, with table-of-contents compatibility.';
+	public function get_description() {
+		return __( 'Collapses long product descriptions and short descriptions behind a "Read more" toggle, with table-of-contents compatibility.', 'wp-store-toolkit' );
+	}
 
 	/**
 	 * Counter for unique description wrapper ids on the current page.

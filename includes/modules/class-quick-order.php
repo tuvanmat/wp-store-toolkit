@@ -62,18 +62,25 @@ class WPST_Quick_Order extends WPST_Module {
 	protected $id = 'quick-order';
 
 	/**
-	 * Module title.
+	 * Returns the translated module title.
 	 *
-	 * @var string
+	 * Translated lazily here rather than stored in a property, so the
+	 * string is looked up after the text domain has loaded.
+	 *
+	 * @return string
 	 */
-	protected $title = 'Quick Order Popup';
+	public function get_title() {
+		return __( 'Quick Order Popup', 'wp-store-toolkit' );
+	}
 
 	/**
-	 * Module description.
+	 * Returns the translated module description.
 	 *
-	 * @var string
+	 * @return string
 	 */
-	protected $description = 'A "Quick Order" button that opens a popup with an order form (WPForms, Contact Form 7 or Fluent Forms). Hidden in Flatsome Quick View, the admin and AJAX requests.';
+	public function get_description() {
+		return __( 'A "Quick Order" button that opens a popup with an order form (WPForms, Contact Form 7 or Fluent Forms). Hidden in Flatsome Quick View, the admin and AJAX requests.', 'wp-store-toolkit' );
+	}
 
 	/**
 	 * Popups queued for the footer, keyed by form signature.
