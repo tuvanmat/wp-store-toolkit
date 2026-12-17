@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build the plugin zip and publish the release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Check the tag matches the plugin version
+        run: |
+          version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' wp-store-toolkit.php | head -n 1 | tr -d '[:space:]')"
+          tag="${GITHUB_REF_NAME#v}"
+          echo "Plugin version: ${version}"
+          echo "Tag version:    ${tag}"
+          if [ "${version}" != "${tag}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match the plugin version ${version} in wp-store-toolkit.php."
+            exit 1
+          fi
+
+      - name: Compile the Vietnamese translation to a .mo file
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gettext
+          msgfmt languages/wp-store-toolkit-vi.po -o languages/wp-store-toolkit-vi.mo
+
+      - name: Build the plugin zip
+        run: |
+          mkdir -p build/wp-store-toolkit
+          rsync -a \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude 'build/' \
+            --exclude 'vendor/' \
+            --exclude 'docs/' \
+            --exclude 'composer.json' \
+            --exclude 'composer.lock' \
+            --exclude 'phpcs.xml.dist' \
+            --exclude 'CONTRIBUTING.md' \
+            --exclude '.gitignore' \
+            --exclude 'languages/.gitkeep' \
+            ./ build/wp-store-toolkit/
+          cd build
+          zip -r "wp-store-toolkit-${GITHUB_REF_NAME}.zip" wp-store-toolkit
+          unzip -l "wp-store-toolkit-${GITHUB_REF_NAME}.zip"
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            "build/wp-store-toolkit-${GITHUB_REF_NAME}.zip" \
+            --title "WP Store Toolkit ${GITHUB_REF_NAME}" \
+            --generate-notes
