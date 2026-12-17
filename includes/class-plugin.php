@@ -92,16 +92,16 @@ final class WPST_Plugin {
 	 * Reads one value from the plugin settings.
 	 *
 	 * @param string $key     Setting key: 'enabled_modules' or 'module_settings'.
-	 * @param mixed  $default Value returned when the key is missing.
+	 * @param mixed  $default_value Value returned when the key is missing.
 	 * @return mixed
 	 */
-	public function get_setting( $key, $default = null ) {
+	public function get_setting( $key, $default_value = null ) {
 		$settings = get_option( 'wpst_settings', array() );
 
 		if ( is_array( $settings ) && array_key_exists( $key, $settings ) ) {
 			return $settings[ $key ];
 		}
 
-		return $default;
+		return $default_value;
 	}
 }

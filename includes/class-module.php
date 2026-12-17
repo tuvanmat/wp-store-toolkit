@@ -89,17 +89,17 @@ abstract class WPST_Module {
 	 * Reads one of this module's own settings.
 	 *
 	 * @param string $key     Setting key inside the module's settings array.
-	 * @param mixed  $default Value returned when the key is missing.
+	 * @param mixed  $default_value Value returned when the key is missing.
 	 * @return mixed
 	 */
-	protected function get_module_setting( $key, $default = null ) {
+	protected function get_module_setting( $key, $default_value = null ) {
 		$all = wpst()->get_setting( 'module_settings', array() );
 
 		if ( is_array( $all ) && isset( $all[ $this->id ] ) && is_array( $all[ $this->id ] ) && array_key_exists( $key, $all[ $this->id ] ) ) {
 			return $all[ $this->id ][ $key ];
 		}
 
-		return $default;
+		return $default_value;
 	}
 
 	/**

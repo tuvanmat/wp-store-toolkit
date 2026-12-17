@@ -19,7 +19,9 @@ Thanks for your interest in WP Store Toolkit!
 
 1. Open an issue describing the change before starting larger work.
 2. Work on a branch, keep commits small and messages descriptive.
-3. Open a pull request; reference the issue it closes.
+3. Before pushing, run the same checks as CI: `composer install`
+   once, then `composer lint` and `composer phpcs`.
+4. Open a pull request; reference the issue it closes.
 
 ## Reporting bugs
 

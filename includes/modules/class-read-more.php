@@ -207,7 +207,7 @@ class WPST_Read_More extends WPST_Module {
 			'<input type="number" min="0" step="1" name="%1$s[module_settings][%2$s][long_height]" value="%3$d" class="small-text" /> %4$s',
 			esc_attr( WPST_Settings::OPTION_NAME ),
 			esc_attr( $this->id ),
-			$this->get_height( 'long_height', self::DEFAULT_LONG_HEIGHT ),
+			absint( $this->get_height( 'long_height', self::DEFAULT_LONG_HEIGHT ) ),
 			esc_html__( 'pixels', 'wp-store-toolkit' )
 		);
 		echo '<p class="description">' . esc_html__( 'Collapsed height of the long product description.', 'wp-store-toolkit' ) . '</p>';
@@ -221,7 +221,7 @@ class WPST_Read_More extends WPST_Module {
 			'<input type="number" min="0" step="1" name="%1$s[module_settings][%2$s][short_height]" value="%3$d" class="small-text" /> %4$s',
 			esc_attr( WPST_Settings::OPTION_NAME ),
 			esc_attr( $this->id ),
-			$this->get_height( 'short_height', self::DEFAULT_SHORT_HEIGHT ),
+			absint( $this->get_height( 'short_height', self::DEFAULT_SHORT_HEIGHT ) ),
 			esc_html__( 'pixels', 'wp-store-toolkit' )
 		);
 		echo '<p class="description">' . esc_html__( 'Collapsed height of the short product description.', 'wp-store-toolkit' ) . '</p>';
@@ -289,7 +289,7 @@ class WPST_Read_More extends WPST_Module {
 			'<input type="number" min="0" step="1" name="%1$s[module_settings][%2$s][scroll_offset]" value="%3$d" class="small-text" /> %4$s',
 			esc_attr( WPST_Settings::OPTION_NAME ),
 			esc_attr( $this->id ),
-			$this->get_scroll_offset(),
+			absint( $this->get_scroll_offset() ),
 			esc_html__( 'pixels', 'wp-store-toolkit' )
 		);
 		echo '<p class="description">' . esc_html__( 'Extra space between the scrolled-to heading and the top of the viewport.', 'wp-store-toolkit' ) . '</p>';
@@ -346,7 +346,7 @@ class WPST_Read_More extends WPST_Module {
 	private function get_script_data() {
 		$data = array(
 			'stickyHeaderSelector'    => $this->get_sticky_header_selector(),
-			'scrollOffset'            => $this->get_scroll_offset(),
+			'scrollOffset'            => absint( $this->get_scroll_offset() ),
 			'expandLabel'             => $this->get_label( 'expand_label', __( 'Read more ▼', 'wp-store-toolkit' ) ),
 			'collapseLabel'           => $this->get_label( 'collapse_label', __( 'Show less ▲', 'wp-store-toolkit' ) ),
 			'tocLinkSelector'         => '#ez-toc-container a[href^="#"], #ez-toc-sticky-container a[href^="#"], .ez-toc-sidebar a[href^="#"], .ez-toc-list a[href^="#"]',
@@ -369,7 +369,7 @@ class WPST_Read_More extends WPST_Module {
 		if ( is_product() && in_the_loop() && is_main_query() ) {
 			return $this->render_read_more(
 				$content,
-				$this->get_height( 'long_height', self::DEFAULT_LONG_HEIGHT ),
+				absint( $this->get_height( 'long_height', self::DEFAULT_LONG_HEIGHT ) ),
 				' read-more-long-description'
 			);
 		}
@@ -411,10 +411,10 @@ class WPST_Read_More extends WPST_Module {
 		$expand_label   = $this->get_label( 'expand_label', __( 'Read more ▼', 'wp-store-toolkit' ) );
 		$collapse_label = $this->get_label( 'collapse_label', __( 'Show less ▲', 'wp-store-toolkit' ) );
 
-		$this->wrap_count++;
+		++$this->wrap_count;
 		$wrap_id = 'wpst-read-more-' . $this->wrap_count;
 
-		$html = '<div id="' . esc_attr( $wrap_id ) . '" class="read-more-wrap' . esc_attr( $extra_class ) . '" data-initial-height="' . esc_attr( $height ) . '">' . $content . '</div>';
+		$html  = '<div id="' . esc_attr( $wrap_id ) . '" class="read-more-wrap' . esc_attr( $extra_class ) . '" data-initial-height="' . esc_attr( $height ) . '">' . $content . '</div>';
 		$html .= sprintf(
 			'<button type="button" class="read-more-toggle" aria-expanded="false" aria-controls="%4$s" data-expand-label="%1$s" data-collapse-label="%2$s">%3$s</button>',
 			esc_attr( $expand_label ),
@@ -465,13 +465,13 @@ class WPST_Read_More extends WPST_Module {
 	 * default when the stored value is missing or not positive.
 	 *
 	 * @param string $key     Setting key.
-	 * @param int    $default Default height in pixels.
+	 * @param int    $default_value Default height in pixels.
 	 * @return int
 	 */
-	private function get_height( $key, $default ) {
-		$height = absint( $this->get_module_setting( $key, $default ) );
+	private function get_height( $key, $default_value ) {
+		$height = absint( $this->get_module_setting( $key, $default_value ) );
 
-		return $height > 0 ? $height : $default;
+		return $height > 0 ? $height : $default_value;
 	}
 
 	/**
@@ -479,19 +479,19 @@ class WPST_Read_More extends WPST_Module {
 	 * when the stored value is empty.
 	 *
 	 * @param string $key     Setting key.
-	 * @param string $default Default label.
+	 * @param string $default_value Default label.
 	 * @return string
 	 */
-	private function get_label( $key, $default ) {
-		$value = $this->get_module_setting( $key, $default );
+	private function get_label( $key, $default_value ) {
+		$value = $this->get_module_setting( $key, $default_value );
 
 		if ( ! is_string( $value ) ) {
-			return $default;
+			return $default_value;
 		}
 
 		$value = trim( $value );
 
-		return '' !== $value ? $value : $default;
+		return '' !== $value ? $value : $default_value;
 	}
 
 	/**

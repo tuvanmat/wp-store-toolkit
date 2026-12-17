@@ -1,0 +1,24 @@
+{
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "description": "A lightweight, modular toolkit for WordPress and WooCommerce stores.",
+    "homepage": "https://github.com/tuvanmat/wp-store-toolkit",
+    "license": "GPL-2.0-or-later",
+    "name": "tuvanmat/wp-store-toolkit",
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "squizlabs/php_codesniffer": "^3.10",
+        "wp-coding-standards/wpcs": "^3.1"
+    },
+    "scripts": {
+        "lint": "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l",
+        "phpcs": "phpcs"
+    },
+    "type": "wordpress-plugin"
+}

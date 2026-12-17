@@ -178,7 +178,7 @@ class WPST_Quick_Order extends WPST_Module {
 			'<input type="number" min="0" step="1" name="%1$s[module_settings][%2$s][form_id]" value="%3$d" class="small-text" />',
 			esc_attr( WPST_Settings::OPTION_NAME ),
 			esc_attr( $this->id ),
-			$this->get_form_id()
+			absint( $this->get_form_id() )
 		);
 		echo '<p class="description">' . esc_html__( 'ID of the order form shown in the popup. Required: without a form ID the shortcode renders nothing.', 'wp-store-toolkit' ) . '</p>';
 	}
@@ -193,7 +193,8 @@ class WPST_Quick_Order extends WPST_Module {
 			esc_attr( $this->id ),
 			esc_attr( $this->get_form_shortcode() )
 		);
-		echo '<p class="description">' . esc_html__( 'Shortcode used to render the order form. %d is replaced with the form ID. The default renders a WPForms form; for Contact Form 7 use [contact-form-7 id="%d" title="Order form"], for Fluent Forms use [fluentform id="%d"].', 'wp-store-toolkit' ) . '</p>';
+		/* translators: The %d tokens are literal examples shown to the admin; keep them exactly as they are. */
+		echo '<p class="description">' . esc_html__( 'Shortcode used to render the order form. %d is replaced with the form ID. The default renders a WPForms form; for Contact Form 7 use [contact-form-7 id="%d" title="Order form"], for Fluent Forms use [fluentform id="%d"].', 'wp-store-toolkit' ) . '</p>'; // phpcs:ignore WordPress.WP.I18n.UnorderedPlaceholdersText -- Literal %d examples, not sprintf placeholders.
 	}
 
 	/**
@@ -309,9 +310,9 @@ class WPST_Quick_Order extends WPST_Module {
 
 		$atts = shortcode_atts(
 			array(
-				'form_id'       => $this->get_form_id(),
+				'form_id'        => $this->get_form_id(),
 				'form_shortcode' => $this->get_form_shortcode(),
-				'button_text'   => $this->get_text( 'button_text', __( 'Quick Order', 'wp-store-toolkit' ) ),
+				'button_text'    => $this->get_text( 'button_text', __( 'Quick Order', 'wp-store-toolkit' ) ),
 			),
 			$atts,
 			'' !== $tag ? $tag : self::SHORTCODE
@@ -329,7 +330,7 @@ class WPST_Quick_Order extends WPST_Module {
 		// Queue one popup per distinct form; buttons for the same
 		// form share it.
 		if ( ! isset( $this->popups[ $signature ] ) ) {
-			$this->popup_count++;
+			++$this->popup_count;
 			$this->popups[ $signature ] = array(
 				'id'             => 'wpst-quick-order-popup-' . $this->popup_count,
 				'form_id'        => $form_id,
@@ -450,18 +451,18 @@ class WPST_Quick_Order extends WPST_Module {
 	 * the stored value is empty.
 	 *
 	 * @param string $key     Setting key.
-	 * @param string $default Default text.
+	 * @param string $default_value Default text.
 	 * @return string
 	 */
-	private function get_text( $key, $default ) {
-		$value = $this->get_module_setting( $key, $default );
+	private function get_text( $key, $default_value ) {
+		$value = $this->get_module_setting( $key, $default_value );
 
 		if ( ! is_string( $value ) ) {
-			return $default;
+			return $default_value;
 		}
 
 		$value = trim( $value );
 
-		return '' !== $value ? $value : $default;
+		return '' !== $value ? $value : $default_value;
 	}
 }

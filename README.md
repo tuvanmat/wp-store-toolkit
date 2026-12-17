@@ -145,8 +145,16 @@ snippet by overriding its CSS variables, for example:
   later). For older WordPress versions, compile the `.po` file to
   a `.mo` file next to it, for example with
   `wp i18n make-mo languages/wp-store-toolkit-vi.po languages/`.
-- Code follows the WordPress Coding Standards; a PHPCS workflow is
-  planned in the roadmap and will run on every push.
+- Code follows the WordPress Coding Standards. GitHub Actions runs
+  a PHP lint (PHP 7.4, 8.1 and 8.3) and PHPCS with the WordPress
+  standard on every push to `main` and every pull request. To run
+  the same checks locally: `composer install`, then
+  `composer lint` and `composer phpcs`.
+- Releases are built from version tags (`vX.Y.Z`, matching the
+  version in the plugin header): the release workflow compiles the
+  Vietnamese `.po` file to a `.mo` file, packages the plugin as
+  `wp-store-toolkit-vX.Y.Z.zip` and publishes it as a GitHub
+  release.
 - Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
