@@ -9,14 +9,14 @@ the ones you need, and disabled modules are never loaded at all.
 
 ## Why this exists
 
-This project started as a set of small private plugins written for
-real WooCommerce stores (Flatsome-based shops running WPForms). Each
-one solved exactly one problem, but together they meant several
-plugins to update, several settings screens, and several slightly
-different code styles. WP Store Toolkit is the clean-room rewrite of
-those utilities as modules of a single, well-structured plugin —
-developed in the open, in English first, with Vietnamese translations
-included.
+This project started as a set of small, single-purpose plugins, each
+solving exactly one problem. Together they meant several plugins to
+update, several settings screens, and several slightly different code
+styles. WP Store Toolkit is the clean-room rewrite of those utilities
+as modules of a single, well-structured plugin — developed in the
+open, in English first, with Vietnamese translations included. It is
+free and open-source software, released under the GPL (see
+[License](#license)); there is no paid version.
 
 ## Modules
 
@@ -116,17 +116,98 @@ snippet by overriding its CSS variables, for example:
     --wpst-quick-order-close-bg: #fff;
     --wpst-quick-order-close-color: #333;
     --wpst-quick-order-pulse-color: rgba(35, 100, 12, 0.7);
+    --wpst-quick-order-pulse-fade-color: rgba(35, 100, 12, 0);
     --wpst-quick-order-fade-duration: 0.3s;
 }
 ```
 
+The Read More module exposes two variables of its own:
+
+```css
+:root {
+    --wpst-read-more-fade-color: #fff;
+    --wpst-read-more-link-color: #23640c;
+}
+```
+
+## Shortcodes
+
+Both shortcodes belong to the Quick Order module and render the same
+button; they do nothing while the module is disabled.
+
+| Shortcode | Purpose |
+| --- | --- |
+| `[wpst_quick_order]` | Places a Quick Order button |
+| `[dathangnhanh]` | Legacy name for the same button, kept so existing content keeps working |
+
+Both accept the same optional attributes, which override the module
+settings for that one button:
+
+| Attribute | Default | Meaning |
+| --- | --- | --- |
+| `form_id` | Order form ID setting | ID of the form shown in the popup; with no form ID anywhere, nothing renders |
+| `form_shortcode` | Form shortcode setting | Shortcode template used to render the form; `%d` is replaced with the form ID |
+| `button_text` | Button text setting | Label shown on the button |
+
+Example — a second button opening a different form:
+
+```
+[wpst_quick_order form_id="123" button_text="Order now"]
+```
+
+## Hooks and filters
+
+| Hook | Type | Purpose |
+| --- | --- | --- |
+| `wpst_register_modules` | Filter | Receives and returns the array of registered module instances (`WPST_Module[]`); append your own module to add it to the settings page |
+| `wpst_settings_capability` | Filter | Capability required to view and save the settings page (default `manage_options`) |
+| `wpst_read_more_script_data` | Filter | Data passed to the Read More script as the `wpstReadMore` object: `stickyHeaderSelector`, `scrollOffset`, `expandLabel`, `collapseLabel`, `tocLinkSelector`, `tocStickyBarSelector`, `tocCloseIconSelector`, `tocOpenIconSelector`, `longDescriptionSelector`. The table-of-contents selectors default to EZ TOC; change them here for another TOC plugin |
+
+The Quick Order module also hooks the standard WooCommerce action
+`woocommerce_after_add_to_cart_button` when its auto-inject setting
+is on.
+
+## CSS variables
+
+Every colour and the popup animation duration can be overridden
+from a theme or a custom CSS snippet; no `!important` is needed.
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--wpst-read-more-fade-color` | `#fff` | Fade gradient at the bottom of a collapsed description |
+| `--wpst-read-more-link-color` | `#23640c` | Read More toggle text |
+| `--wpst-quick-order-overlay-color` | `rgba(0, 0, 0, 0.6)` | Popup backdrop |
+| `--wpst-quick-order-panel-bg` | `#bcd8e5` | Popup panel background |
+| `--wpst-quick-order-accent-color` | `#1544a9` | Popup heading, button and submit button |
+| `--wpst-quick-order-accent-hover-color` | `#0d2d70` | Submit button on hover |
+| `--wpst-quick-order-close-bg` | `#fff` | Popup close button background |
+| `--wpst-quick-order-close-color` | `#333` | Popup close button icon |
+| `--wpst-quick-order-pulse-color` | `rgba(35, 100, 12, 0.7)` | Quick Order button pulse ring |
+| `--wpst-quick-order-pulse-fade-color` | `rgba(35, 100, 12, 0)` | Pulse ring at the end of its animation |
+| `--wpst-quick-order-fade-duration` | `0.3s` | Popup fade in/out duration |
+
 ## Installation
 
-1. Download the latest release (or clone this repository) into
-   `wp-content/plugins/wp-store-toolkit`.
-2. Activate **WP Store Toolkit** in WordPress → Plugins.
-3. Go to **WooCommerce → Store Toolkit** (or **Settings → Store Toolkit**
+From a release zip (recommended):
+
+1. Download `wp-store-toolkit-vX.Y.Z.zip` from the
+   [releases page](https://github.com/tuvanmat/wp-store-toolkit/releases).
+2. In WordPress, go to **Plugins → Add New → Upload Plugin**, choose
+   the zip and install it.
+3. Activate **WP Store Toolkit**, then go to
+   **WooCommerce → Store Toolkit** (or **Settings → Store Toolkit**
    if WooCommerce is not active) and enable the modules you want.
+
+Manually: clone or download this repository into
+`wp-content/plugins/wp-store-toolkit`, then activate it as above.
+Note that a plain repository copy has no compiled `.mo` translation
+file; WordPress 6.5 and later loads the bundled `.l10n.php`
+catalogue instead, and older versions can compile one with
+`wp i18n make-mo` (see Development below).
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
 

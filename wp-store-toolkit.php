@@ -3,7 +3,7 @@
  * Plugin Name:       WP Store Toolkit
  * Plugin URI:        https://github.com/tuvanmat/wp-store-toolkit
  * Description:       A lightweight, modular toolkit for WordPress and WooCommerce stores. Enable only the small utilities you need — nothing else is loaded.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Trong Nga
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'WPST_VERSION', '0.1.0' );
+define( 'WPST_VERSION', '1.0.0' );
 define( 'WPST_PLUGIN_FILE', __FILE__ );
 define( 'WPST_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPST_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
