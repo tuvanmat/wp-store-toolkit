@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Compatibility verified against WordPress 7.2: the code uses none
+  of the APIs removed or changed in that release (Interactivity API
+  directive removals, the admin script/style concatenation loaders,
+  REST revision meta, the cross-origin isolation helpers), so
+  `readme.txt` now declares "Tested up to: 7.2". No code changes
+  were needed.
+
 ## [1.0.0] - 2026-12-19
 
 First public release. WP Store Toolkit collects small, single-purpose
