@@ -1,11 +1,11 @@
 # Roadmap
 
-WP Store Toolkit is developed in small, regular steps over 13 weeks.
-Each module is ported from a small production plugin that already
-runs on real stores, rewritten to the toolkit's standards (English
-first, Settings API, capability checks, nonces, escaped output,
-sanitised input) before it lands. Commits are small and follow the
-Conventional Commits style.
+WP Store Toolkit was built in small, regular steps over 13 weeks,
+finishing with the v1.0.0 release on 19 December 2026. Each module
+was ported from a small production plugin, rewritten to the
+toolkit's standards (English first, Settings API, capability
+checks, nonces, escaped output, sanitised input) before it landed.
+Commits are small and follow the Conventional Commits style.
 
 ## Weeks 1–4 — Framework and the Read More module
 
@@ -56,9 +56,36 @@ Conventional Commits style.
 - **Week 13** — Complete README (installation, shortcode and hook
   reference, CSS variables), CHANGELOG.md, tagged release **v1.0.0**.
 
-## Maintenance
+## Maintenance after v1.0.0
 
-After v1.0.0 the toolkit is maintained continuously: compatibility
-checks with new WordPress/WooCommerce releases, small fixes, and new
-modules when a real store need appears. Releases are tagged as they
-ship.
+With the initial 13-week plan complete, the toolkit moves to steady
+maintenance in small, single-purpose steps rather than weekly
+feature work:
+
+- **Compatibility first.** Each new WordPress or WooCommerce release
+  is checked against the APIs, hooks and markup the modules actually
+  use. The "Tested up to" version in `readme.txt` is only raised
+  after that audit, and the audit is recorded in the changelog — it
+  is never bumped on assumption.
+- **Fixes from real use.** Bugs and rough edges found while running
+  the modules get small, focused fixes (one concern per commit or
+  pull request), with PHP syntax checks and PHPCS (WordPress Coding
+  Standards) kept green.
+- **Documentation from real situations.** The README grows a
+  FAQ/troubleshooting section drawn from actual setup questions —
+  for example why the quick order button stays hidden until a form
+  ID is set, or when Read More assets need the site-wide scope.
+- **Translations kept in step.** When user-facing strings change,
+  the translation template (`.pot`) is refreshed and the Vietnamese
+  translation (`.po`, plus the `.l10n.php` catalogue current
+  WordPress loads) is updated and checked in the same step.
+- **New modules only for a real need.** A module is added when a
+  concrete, recurring problem appears — not to fill a schedule. It
+  follows the same pattern as the existing modules: disabled until
+  enabled in settings, no assets loaded on pages that do not use it,
+  English strings with the `wp-store-toolkit` text domain.
+- **Releases as they ship.** Fixes go out as patch releases and new
+  settings or modules as minor releases. Each release bumps the
+  plugin header, `WPST_VERSION` and the `readme.txt` stable tag
+  together, moves the changelog's Unreleased notes under the new
+  version, and is tagged with the plugin zip attached.
