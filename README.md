@@ -205,6 +205,54 @@ file; WordPress 6.5 and later loads the bundled `.l10n.php`
 catalogue instead, and older versions can compile one with
 `wp i18n make-mo` (see Development below).
 
+## FAQ / troubleshooting
+
+**The Quick Order button does not appear.**
+Check that the Quick Order module is enabled and an **Order form
+ID** is set: with no form ID (0 or empty) the shortcode deliberately
+renders nothing, so a half-configured module never shows visitors a
+button that opens an empty popup. A per-button `form_id` attribute
+works instead of the setting. The button is also hidden in the
+admin, in AJAX responses and in Flatsome Quick View (URLs carrying
+`?ux_qv`), so test on the normal product page, not in Quick View.
+
+**The button appears, but the popup form is empty.**
+The form itself is rendered by your form plugin, not by this
+toolkit. Make sure that plugin is active, the form ID exists, and
+the **Form shortcode** template matches the plugin and contains the
+`%d` placeholder for the ID — for example
+`[contact-form-7 id="%d" title="Order form"]`. A template without
+`%d` falls back to the WPForms default, which renders nothing when
+WPForms is not the plugin in use.
+
+**A description shows no "Read more" toggle.**
+That is expected when the description is shorter than the configured
+collapsed height (250px for the long description, 120px for the
+short one by default): there is nothing to expand. Lower the height
+in the module settings if you want shorter descriptions to collapse
+too. The height is re-checked as lazy-loaded images arrive and on
+window resize, so a toggle can also appear a moment after the page
+loads once the real height is known.
+
+**Table-of-contents links do not expand collapsed descriptions on
+pages and posts.**
+By default the Read More CSS and JavaScript load on product pages
+only. When a sticky table of contents must reach headings inside
+collapsed content on regular pages and posts, set **Asset scope** to
+the entire site in the module settings. If you use a table-of-
+contents plugin other than EZ TOC, point its selectors at your
+plugin with the `wpst_read_more_script_data` filter (see
+[Hooks and filters](#hooks-and-filters)).
+
+**After a table-of-contents jump, the heading hides under the
+sticky header.**
+The script subtracts the sticky header's height from the scroll
+position, but it has to find the header first: check the **Sticky
+header selector** setting matches your theme (default
+`#header.is-sticky`; leave it empty when the theme has no sticky
+header), and raise the **Scroll offset** if a small gap is still
+missing.
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- README FAQ / troubleshooting section covering the situations
+  that come up in real setups: a Quick Order button hidden because
+  no form ID is set (or because the page is Flatsome Quick View),
+  an empty popup when the form shortcode template does not match
+  the form plugin in use, a missing Read More toggle on short
+  descriptions, site-wide asset scope for table-of-contents links
+  on pages and posts, and the sticky header selector / scroll
+  offset settings.
+
 ### Changed
 
 - Compatibility verified against WordPress 7.2: the code uses none
