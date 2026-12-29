@@ -5,8 +5,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WP Store Toolkit 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/tuvanmat/wp-store-toolkit/issues\n"
-"POT-Creation-Date: 2026-12-15 10:28+0700\n"
-"PO-Revision-Date: 2026-12-15 10:28+0700\n"
+"POT-Creation-Date: 2026-12-29 10:28+0700\n"
+"PO-Revision-Date: 2026-12-29 10:28+0700\n"
 "Last-Translator: vienmatcom\n"
 "Language-Team: Vietnamese\n"
 "Language: vi\n"
@@ -89,35 +89,35 @@ msgstr "Biểu mẫu đặt hàng và các đoạn chữ cho popup đặt hàng 
 msgid "ID of the order form shown in the popup. Required: without a form ID the shortcode renders nothing."
 msgstr "ID của biểu mẫu đặt hàng hiển thị trong popup. Bắt buộc: không có ID biểu mẫu thì shortcode không hiển thị gì."
 
-#: includes/modules/class-quick-order.php:196
+#: includes/modules/class-quick-order.php:197
 #, php-format
 msgid "Shortcode used to render the order form. %d is replaced with the form ID. The default renders a WPForms form; for Contact Form 7 use [contact-form-7 id=\"%d\" title=\"Order form\"], for Fluent Forms use [fluentform id=\"%d\"]."
 msgstr "Shortcode dùng để hiển thị biểu mẫu đặt hàng. %d được thay bằng ID biểu mẫu. Mặc định hiển thị biểu mẫu WPForms; với Contact Form 7 dùng [contact-form-7 id=\"%d\" title=\"Order form\"], với Fluent Forms dùng [fluentform id=\"%d\"]."
 
-#: includes/modules/class-quick-order.php:207
-#: includes/modules/class-quick-order.php:220
-#: includes/modules/class-quick-order.php:314
-#: includes/modules/class-quick-order.php:372
+#: includes/modules/class-quick-order.php:208
+#: includes/modules/class-quick-order.php:221
+#: includes/modules/class-quick-order.php:315
+#: includes/modules/class-quick-order.php:373
 msgid "Quick Order"
 msgstr "Đặt hàng nhanh"
 
-#: includes/modules/class-quick-order.php:209
+#: includes/modules/class-quick-order.php:210
 msgid "Heading shown at the top of the popup."
 msgstr "Tiêu đề hiển thị ở đầu popup."
 
-#: includes/modules/class-quick-order.php:222
+#: includes/modules/class-quick-order.php:223
 msgid "Default text of the button. It can be overridden per shortcode with the button_text attribute."
 msgstr "Chữ mặc định trên nút. Có thể ghi đè cho từng shortcode bằng thuộc tính button_text."
 
-#: includes/modules/class-quick-order.php:234
+#: includes/modules/class-quick-order.php:235
 msgid "Add the button after the add-to-cart button"
 msgstr "Thêm nút sau nút thêm vào giỏ hàng"
 
-#: includes/modules/class-quick-order.php:236
+#: includes/modules/class-quick-order.php:237
 msgid "When enabled, the button is added automatically on single product pages, right after the add-to-cart button. The shortcode still works on its own when this is off."
 msgstr "Khi bật, nút được thêm tự động trên trang sản phẩm đơn, ngay sau nút thêm vào giỏ hàng. Khi tắt, shortcode vẫn dùng độc lập được."
 
-#: includes/modules/class-quick-order.php:378
+#: includes/modules/class-quick-order.php:379
 msgid "Close"
 msgstr "Đóng"
 
