@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WP Store Toolkit 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/tuvanmat/wp-store-toolkit/issues\n"
-"POT-Creation-Date: 2026-12-15 10:28+0700\n"
+"POT-Creation-Date: 2026-12-29 10:28+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -88,35 +88,35 @@ msgstr ""
 msgid "ID of the order form shown in the popup. Required: without a form ID the shortcode renders nothing."
 msgstr ""
 
-#: includes/modules/class-quick-order.php:196
+#: includes/modules/class-quick-order.php:197
 #, php-format
 msgid "Shortcode used to render the order form. %d is replaced with the form ID. The default renders a WPForms form; for Contact Form 7 use [contact-form-7 id=\"%d\" title=\"Order form\"], for Fluent Forms use [fluentform id=\"%d\"]."
 msgstr ""
 
-#: includes/modules/class-quick-order.php:207
-#: includes/modules/class-quick-order.php:220
-#: includes/modules/class-quick-order.php:314
-#: includes/modules/class-quick-order.php:372
+#: includes/modules/class-quick-order.php:208
+#: includes/modules/class-quick-order.php:221
+#: includes/modules/class-quick-order.php:315
+#: includes/modules/class-quick-order.php:373
 msgid "Quick Order"
 msgstr ""
 
-#: includes/modules/class-quick-order.php:209
+#: includes/modules/class-quick-order.php:210
 msgid "Heading shown at the top of the popup."
 msgstr ""
 
-#: includes/modules/class-quick-order.php:222
+#: includes/modules/class-quick-order.php:223
 msgid "Default text of the button. It can be overridden per shortcode with the button_text attribute."
 msgstr ""
 
-#: includes/modules/class-quick-order.php:234
+#: includes/modules/class-quick-order.php:235
 msgid "Add the button after the add-to-cart button"
 msgstr ""
 
-#: includes/modules/class-quick-order.php:236
+#: includes/modules/class-quick-order.php:237
 msgid "When enabled, the button is added automatically on single product pages, right after the add-to-cart button. The shortcode still works on its own when this is off."
 msgstr ""
 
-#: includes/modules/class-quick-order.php:378
+#: includes/modules/class-quick-order.php:379
 msgid "Close"
 msgstr ""
 

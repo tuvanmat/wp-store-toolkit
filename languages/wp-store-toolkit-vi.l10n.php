@@ -4,8 +4,8 @@ return [
 	'plural-forms' => 'nplurals=1; plural=0;',
 	'language' => 'vi',
 	'project-id-version' => 'WP Store Toolkit 1.0.0',
-	'pot-creation-date' => '2026-12-15 10:28+0700',
-	'po-revision-date' => '2026-12-15 10:28+0700',
+	'pot-creation-date' => '2026-12-29 10:28+0700',
+	'po-revision-date' => '2026-12-29 10:28+0700',
 	'x-generator' => 'WP Store Toolkit',
 	'messages' => [
 		'WP Store Toolkit' => 'WP Store Toolkit',
