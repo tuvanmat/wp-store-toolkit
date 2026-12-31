@@ -6,6 +6,8 @@
  * Version:           1.0.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
+ * WC requires at least: 7.1
+ * WC tested up to:   11.4
  * Author:            Trong Nga
  * Author URI:        https://github.com/tuvanmat
  * License:           GPL v2 or later
@@ -57,6 +59,23 @@ function wpst_autoload( $class_name ) {
 spl_autoload_register( 'wpst_autoload' );
 
 require_once WPST_PLUGIN_DIR . 'includes/modules.php';
+
+/**
+ * Declares compatibility with WooCommerce optional features.
+ *
+ * No module reads or writes orders, the cart or the checkout, so
+ * High-Performance Order Storage (custom_order_tables) and the
+ * Cart and Checkout blocks cannot affect this plugin. The
+ * class_exists() guard keeps the declaration a no-op on
+ * WooCommerce versions without FeaturesUtil.
+ */
+function wpst_declare_woocommerce_compatibility() {
+	if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', __FILE__, true );
+	}
+}
+add_action( 'before_woocommerce_init', 'wpst_declare_woocommerce_compatibility' );
 
 /**
  * Runs on plugin activation.

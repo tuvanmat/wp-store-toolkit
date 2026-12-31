@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- WooCommerce compatibility declaration: the plugin header and
+  `readme.txt` now carry "WC requires at least: 7.1" and
+  "WC tested up to: 11.4", and the plugin declares compatibility
+  with High-Performance Order Storage (`custom_order_tables`) and
+  the Cart and Checkout blocks (`cart_checkout_blocks`) through
+  `FeaturesUtil::declare_compatibility()` on
+  `before_woocommerce_init`. No module reads or writes orders, the
+  cart or the checkout, so neither feature can affect the plugin;
+  the declaration stops WooCommerce from warning that the plugin
+  is untested or incompatible when those features are enabled.
+  WooCommerce 11.4 is backwards compatible and its developer
+  changes (HPOS checks in Site Health, order webhooks, product
+  CSV imports) do not touch the hooks this plugin uses.
+
 - README FAQ / troubleshooting section covering the situations
   that come up in real setups: a Quick Order button hidden because
   no form ID is set (or because the page is Flatsome Quick View),
