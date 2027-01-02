@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- README "Requirements and compatibility" section: WordPress
+  5.8+ (tested up to 7.2), PHP 7.4+, WooCommerce 7.1+ (tested up
+  to 11.4), the HPOS and Cart/Checkout Blocks compatibility
+  declaration, and how the plugin behaves without WooCommerce
+  (settings under the Settings menu, Read More inactive, Quick
+  Order shortcodes still working).
 - WooCommerce compatibility declaration: the plugin header and
   `readme.txt` now carry "WC requires at least: 7.1" and
   "WC tested up to: 11.4", and the plugin declares compatibility

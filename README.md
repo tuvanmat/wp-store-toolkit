@@ -186,6 +186,29 @@ from a theme or a custom CSS snippet; no `!important` is needed.
 | `--wpst-quick-order-pulse-fade-color` | `rgba(35, 100, 12, 0)` | Pulse ring at the end of its animation |
 | `--wpst-quick-order-fade-duration` | `0.3s` | Popup fade in/out duration |
 
+## Requirements and compatibility
+
+| Component | Minimum | Tested up to |
+| --- | --- | --- |
+| WordPress | 5.8 | 7.2 |
+| PHP | 7.4 | — |
+| WooCommerce | 7.1 | 11.4 |
+
+WooCommerce is optional. The plugin also runs without it: the
+settings page then sits under **Settings → Store Toolkit** instead
+of **WooCommerce → Store Toolkit**, the Read More module stays
+inactive (its filters target WooCommerce product output), and the
+Quick Order shortcodes still render their button and popup — only
+the auto-inject option needs WooCommerce product pages.
+
+With WooCommerce active, the plugin declares compatibility with
+High-Performance Order Storage (HPOS, `custom_order_tables`) and
+the Cart and Checkout blocks (`cart_checkout_blocks`) through
+`FeaturesUtil::declare_compatibility()`. No module reads or writes
+orders, the cart or the checkout, so enabling those features does
+not affect the plugin, and WooCommerce does not warn that it is
+untested or incompatible.
+
 ## Installation
 
 From a release zip (recommended):
@@ -256,13 +279,6 @@ missing.
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
-
-## Requirements
-
-- WordPress 5.8 or later
-- PHP 7.4 or later
-- WooCommerce is required only by the WooCommerce-specific modules;
-  each such module checks for it and stays inactive without it.
 
 ## Development
 
